@@ -13,6 +13,16 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [November 25–28 2026] - Database Migrations: Flyway Replaces ddl-auto=update
+* **The issue:** `ddl-auto=update` can only add things to a schema. It never removes constraints, keeps no history and can't be reviewed.
+* **The fix:**
+  * Added Flyway with a baseline `V1__init_schema.sql` for each database (`db/migration/mariadb` and `db/migration/postgresql`, chosen automatically through `{vendor}`), matching the schema Hibernate generated, including its constraint names.
+  * `ddl-auto` is now `validate`: Hibernate only checks that the entities match the tables.
+  * Existing databases are baselined at version 1 (`baseline-on-migrate`), so V1 isn't re-run on them. Empty databases run V1 normally.
+* **Safety net:** Tests that violate each constraint directly with SQL, run against a real MariaDB container and a real Postgres container (so the Postgres V1 is exercised too). I also rehearsed both paths locally: an existing volume got a `BASELINE` row in `flyway_schema_history`, a fresh one got a `SQL` row.
+* **Lesson learned:** Schema changes belong in version control like code. Flyway makes the whole process smoother.
+* **Why still use two RDBMS:** When I first started this project, I only used MariaDB. Later, when deploying a live demo on Render, I saw that Render doesn't offer managed MariaDB, so I had to fall back to PostgreSQL. Despite their SQL dialect differences, I didn't want to migrate the whole project mid-stream, and figured that maintaining compatibility with two database systems would be a good learning experience. It forced me to pay much closer attention to my schema design and queries instead of just working on autopilot.
+
 ### [November 14 2026] - Bugfix: Scope Category Lookups to the Current User
 * **The issue:** Two users couldn't create custom categories with the same name. `categories.name` had a global unique constraint, so the database rejected the second insert.
 * **Why not just drop the constraint:** `CategoryRepository.findByName` returns a single `Optional<Category>`. Once two users own a category with the same name, it matches two rows and throws, which would break expense creation, CSV import and budgets. Categories were being identified by name alone.

@@ -24,3 +24,4 @@ thumbs.db
 .env
 docker-compose.override.yml
 *.session.sql
+/backups/
