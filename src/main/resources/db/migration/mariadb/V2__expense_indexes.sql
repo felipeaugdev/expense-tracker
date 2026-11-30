@@ -1,0 +1,1 @@
+CREATE INDEX idx_expenses_user_date ON expenses (user_id, expense_date, id);
