@@ -13,6 +13,12 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [November 29 2026] - Performance: Composite Index for Expense Queries
+* **The issue:** The expense list, date-ranged totals and budget spending all filter by user and date and sort newest first. Without a matching index the database had to read and sort all of the user's rows on every request (`Using filesort` in `EXPLAIN`), and Postgres had no index on `expenses.user_id` at all.
+* **The fix:** `V2__expense_indexes.sql` (both vendor folders) adds `idx_expenses_user_date` on `(user_id, expense_date, id)`. It was my first real Flyway migration after the V1 baseline.
+* **Result:** With 100,000 seeded rows, `EXPLAIN` went from a full filesort to an index range scan, and the list request from 155–200ms to 14–24ms (with most requests being below 20ms), roughly a 10x improvement.
+* **Lesson learned:** Indexes are a trade-off (slower writes, more storage), so I added one that matches the actual queries instead of indexing every column. I confirmed it with `EXPLAIN`, not by guessing.
+
 ### [November 25–28 2026] - Database Migrations: Flyway Replaces ddl-auto=update
 * **The issue:** `ddl-auto=update` can only add things to a schema. It never removes constraints, keeps no history and can't be reviewed.
 * **The fix:**
