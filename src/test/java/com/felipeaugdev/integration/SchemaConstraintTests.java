@@ -1,11 +1,14 @@
 package com.felipeaugdev.integration;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.sql.ResultSet;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 interface SchemaConstraintTests {
@@ -63,5 +66,23 @@ interface SchemaConstraintTests {
                 "INSERT INTO expenses (amount, expense_date, description, category_id) "
                         + "VALUES (?, CURRENT_DATE, ?, ?)",
                 5, "Orphan", -1L));
+    }
+
+    @Test
+    @SuppressWarnings("null")
+    default void expenseListingIndexExists() {
+        Boolean found = jdbc().execute((ConnectionCallback<Boolean>) connection -> {
+            try (ResultSet indexes = connection.getMetaData()
+                    .getIndexInfo(null, null, "expenses", false, false)) {
+                while (indexes.next()) {
+                    if ("idx_expenses_user_date".equalsIgnoreCase(indexes.getString("INDEX_NAME"))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        });
+
+        assertTrue(found);
     }
 }
