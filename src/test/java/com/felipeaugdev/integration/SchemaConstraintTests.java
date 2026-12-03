@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+@SuppressWarnings("null")
 interface SchemaConstraintTests {
 
     JdbcTemplate jdbc();
@@ -46,7 +47,6 @@ interface SchemaConstraintTests {
     }
 
     @Test
-    @SuppressWarnings("null")
     default void aUserCanOnlyHaveOneBudgetPerCategory() {
         long alice = insertUser();
         long foodId = jdbc().queryForObject(
@@ -69,7 +69,6 @@ interface SchemaConstraintTests {
     }
 
     @Test
-    @SuppressWarnings("null")
     default void expenseListingIndexExists() {
         Boolean found = jdbc().execute((ConnectionCallback<Boolean>) connection -> {
             try (ResultSet indexes = connection.getMetaData()
