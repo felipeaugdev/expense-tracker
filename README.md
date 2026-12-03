@@ -4,7 +4,7 @@
 **Live Demo:** [https://expense-tracker-4d81.onrender.com](https://expense-tracker-4d81.onrender.com)  
 *(May take 30–60 seconds to wake up on first visit. For the best performance, run the program locally instead.)*
 
-A full-stack personal expense tracking application with real-time analytics. Built with Java 21, Spring Boot, MariaDB, Docker, and a modern Vanilla JS/Tailwind CSS dashboard.
+A full-stack personal expense tracking application with real-time analytics. Built with Java 21, Spring Boot, MariaDB/PostgreSQL, Docker, and a modern Vanilla JS/Tailwind CSS dashboard.
 
 ## Screenshots
 
@@ -20,12 +20,12 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 ## Features
 
 - **Web Dashboard:** Interactive single-page dashboard displaying real-time monthly metrics, spending category charts, and a transaction table.
-- **Expense Management:** Full CRUD operations for creating, viewing, editing, and deleting expense records.
+- **Expense Management:** Full CRUD operations for creating, viewing, editing, and deleting expense records, with database-side pagination and sorting (by date, amount, description or category).
 - **Date Range Filtering:** Filter transactions by rolling time windows (e.g., last 30, 14, or 7 days).
 - **Category Breakdown:** Aggregated spending totals grouped by expense category. Also supports custom categories (requires login).
 - **Month-over-Month Reports:** Comparative analysis between current and previous calendar month spending.
 - **Recurring Expenses:** Mark an expense as recurring (every 30, 14 or 7 days). Future occurrences are generated automatically. A small icon indicates recurring items in the transaction list.
-- **Optional User Accounts:** Register / login with JWT authentication. Expenses are isolated per user while guest mode remains fully functional.
+- **Optional User Accounts:** Register / login with JWT authentication. Expenses are isolated per user while guest mode remains fully functional, and one user can never see or modify another user's data.
 - **Monthly Budgets:** Set per-category spending limits, track progress with visual bars, and get warned when a limit is reached (requires login).
 - **CSV Export / Import:** Download all expenses as a CSV file or import expenses from a CSV. Custom categories that don’t belong to the current user fall back to "Other".
 - **Dockerized Environment:** Multi-stage Docker build packaging both Spring Boot backend and MariaDB database via Docker Compose.
@@ -37,9 +37,9 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 - **Language & Framework:** Java 21 LTS, Spring Boot 3.3 (Spring Web, Spring Data JPA, Spring Security)
 - **Authentication:** JWT (JJWT library)
 - **Frontend:** HTML5, Tailwind CSS (CDN), Vanilla JavaScript (ES6+), Chart.js
-- **Database:** MariaDB 11 (local) / PostgreSQL (live demo on Render)
+- **Database:** MariaDB 11 (local) / PostgreSQL (live demo on Render), with schema migrations managed by Flyway
 - **Build & Package:** Maven, Docker, Docker Compose
-- **Testing:** JUnit 5, Mockito, MockMvc
+- **Testing:** JUnit 5, Mockito, MockMvc, Testcontainers
 - **Documentation:** SpringDoc OpenAPI
 
 ## API Endpoints
@@ -108,8 +108,10 @@ The script starts the stack, waits until the app is ready, opens the browser, an
 
 ## Running Tests
 
-To run unit and controller tests locally (requires JDK 21+):
+Requires JDK 21+ and a running Docker daemon (Testcontainers starts throwaway MariaDB and PostgreSQL containers; the first run downloads their images):
 
 ```bash
 mvn test
 ```
+
+The same suite runs on GitHub Actions (see the badge above).
