@@ -28,6 +28,8 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 - **Optional User Accounts:** Register / login with JWT authentication. Expenses are isolated per user while guest mode remains fully functional, and one user can never see or modify another user's data.
 - **Monthly Budgets:** Set per-category spending limits, track progress with visual bars, and get warned when a limit is reached (requires login).
 - **CSV Export / Import:** Download all expenses as a CSV file or import expenses from a CSV. Custom categories that don’t belong to the current user fall back to "Other".
+- **Consistent Error Responses:** Every error returns the same JSON shape with a clear message (see [Error Responses](#error-responses)).
+- **Versioned Database Schema:** Flyway migrations for both MariaDB and PostgreSQL.
 - **Dockerized Environment:** Multi-stage Docker build packaging both Spring Boot backend and MariaDB database via Docker Compose.
 - **Secure API:** Spring Security + JJWT protect authenticated endpoints while keeping public access for guests.
 - **API Documentation:** Interactive Swagger UI generated via SpringDoc OpenAPI.
@@ -44,28 +46,52 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET`    | `/api/expenses`          | Fetch all expenses (supports optional `?days=N` query param) |
-| `POST`   | `/api/expenses`          | Create a new expense |
-| `PUT`    | `/api/expenses/{id}`     | Update an existing expense |
-| `DELETE` | `/api/expenses/{id}`     | Delete an expense by ID |
-| `GET`    | `/api/expenses/category-totals` | Get spending aggregated by category |
-| `GET`    | `/api/expenses/monthly-report` | Get month-over-month report metrics |
-| `GET`    | `/api/expenses/export`   | Download current user's expenses to a CSV file
-| `POST`   | `/api/expenses/import`   | Import expense list from CSV
-| `GET`    | `/api/categories`        | List system + user categories |
-| `POST`   | `/api/categories`        | Create a custom category (auth required) |
-| `GET`    | `/api/budgets`           | List budgets for the current user |
-| `POST`   | `/api/budgets`           | Create or update a budget |
-| `DELETE` | `/api/budgets/{id}`      | Delete a budget |
-| `POST`   | `/api/recurring/generate` | Manually trigger generation of due recurring expenses (for testing/development) |
+Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). Endpoints marked *Guest or user* work without logging in (guests only see guest data). To act as a user, send `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET`    | `/api/expenses`           | Guest or user  | Paginated list of your expenses, newest first by default. Optional params: `page`, `size`, `sort` (`field,asc` or `field,desc`; fields: `date`, `amount`, `description`, `category`, `id`) and `days` (only the last N days) |
+| `POST`   | `/api/expenses`           | Guest or user  | Create an expense (set `recurring` and `frequencyDays` for a repeating one) |
+| `PUT`    | `/api/expenses/{id}`      | Guest or user  | Update one of your expenses |
+| `DELETE` | `/api/expenses/{id}`      | Guest or user  | Delete one of your expenses |
+| `GET`    | `/api/expenses/category-totals` | Guest or user | Spending aggregated by category (optional `days`) |
+| `GET`    | `/api/expenses/monthly-report`  | Guest or user | Month-over-month report metrics |
+| `GET`    | `/api/expenses/export`    | Guest or user  | Download your expenses as a CSV file |
+| `POST`   | `/api/expenses/import`    | Guest or user  | Import expenses from a CSV (multipart field `file`) |
+| `GET`    | `/api/categories`         | Guest or user  | List system categories plus your own |
+| `POST`   | `/api/categories`         | Login required | Create a custom category |
+| `GET`    | `/api/budgets`            | Login required | List your budgets with spent, remaining and percentage for the current month (guests get an empty list) |
+| `POST`   | `/api/budgets`            | Login required | Create or update the budget for a category |
+| `DELETE` | `/api/budgets/{id}`       | Login required | Delete one of your budgets |
+| `POST`   | `/api/recurring/generate` | Guest or user  | Manually trigger generation of due recurring expenses (for testing/development) |
 
 ### Authentication Endpoints
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Create a new user account |
 | `POST` | `/api/auth/login`    | Obtain a JWT token |
+
+### Error Responses
+
+Errors share one JSON shape:
+
+```json
+{
+    "status": 404,
+    "error": "Not Found",
+    "message": "Budget not found",
+    "timestamp": "2026-11-23T14:02:11.482Z"
+}
+```
+
+Validation errors (400) also include a `fieldErrors` object mapping each invalid field to its message.
+
+| Status | Meaning |
+| :--- | :--- |
+| `400` | Invalid input (validation failure, unknown category, empty upload) |
+| `401` | Login required |
+| `404` | Not found, or it belongs to another user |
+| `409` | Conflict with existing data (for example a duplicate category name) |
 
 ## Getting Started
 
