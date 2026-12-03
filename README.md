@@ -3,6 +3,7 @@
 
 **Live Demo:** [https://expense-tracker-4d81.onrender.com](https://expense-tracker-4d81.onrender.com)  
 *(May take 30–60 seconds to wake up on first visit. For the best performance, run the program locally instead.)*
+*(The demo runs on Render's free tier and its data can be reset at any time, so please don't enter real information. See [Live Demo Database](#live-demo-database).)*
 
 A full-stack personal expense tracking application with real-time analytics. Built with Java 21, Spring Boot, MariaDB/PostgreSQL, Docker, and a modern Vanilla JS/Tailwind CSS dashboard.
 
@@ -131,6 +132,18 @@ Instead of typing Docker commands, you can use the provided scripts:
 - **Linux:** run `./start.sh` in a terminal (or right-click → “Run in Terminal”)
 
 The script starts the stack, waits until the app is ready, opens the browser, and stops everything automatically when you press any key (Windows) or Enter (Linux) in the terminal.
+
+## Database & Migrations
+
+The database schema is versioned with [Flyway](https://flywaydb.org/). Migration scripts live in `src/main/resources/db/migration/`, with one folder per supported database (`mariadb/` and `postgresql/`); the right one is chosen automatically. Migrations run on startup, and Hibernate only validates that the entities match the schema (`ddl-auto=validate`).
+
+**To change the schema,** add `V<next_number>__short_description.sql` to both folders. Never edit a migration that has already been applied; add a new one instead.
+
+**Existing databases:** a database created before Flyway was introduced is baselined at version 1 automatically, so there's nothing to do. If you created your local database before custom categories became per-user and see "Failed to create category" when two users pick the same name, reset it with `docker compose down -v` (after backing up your data).
+
+### Live Demo Database
+
+The live demo uses a PostgreSQL database on Render's free tier. Free databases expire periodically. When that happens, a new empty one is created and Flyway rebuilds the schema on the next start. Demo data can disappear at any time, so don't enter anything real.
 
 ## Running Tests
 
