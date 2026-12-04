@@ -45,6 +45,42 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 - **Testing:** JUnit 5, Mockito, MockMvc, Testcontainers
 - **Documentation:** SpringDoc OpenAPI
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>(Vanilla JS + Tailwind)"] -->|REST + JWT| Filter["JWT filter<br/>(Spring Security)"]
+    Filter --> Controllers["Controllers<br/>validation, DTOs"]
+    Controllers --> Services["Services<br/>business rules, ownership"]
+    Services --> Repositories["Spring Data repositories<br/>derived and JPQL queries"]
+    Repositories --> DB[("MariaDB / PostgreSQL")]
+    Flyway["Flyway migrations"] -.->|versions the schema| DB
+```
+
+### Data Model
+
+```mermaid
+erDiagram
+    USERS ||--o{ CATEGORIES : "owns custom"
+    USERS ||--o{ EXPENSES : owns
+    USERS ||--o{ BUDGETS : owns
+    USERS ||--o{ RECURRING_EXPENSES : owns
+    CATEGORIES ||--o{ EXPENSES : classifies
+    CATEGORIES ||--o{ BUDGETS : limits
+    CATEGORIES ||--o{ RECURRING_EXPENSES : classifies
+    RECURRING_EXPENSES |o--o{ EXPENSES : generates
+```
+
+A `NULL` `user_id` means a system category or guest data.
+
+### Key Design Decisions
+
+- **Optional accounts:** guests and registered users share the same tables. Ownership is a nullable `user_id`.
+- **Database-side work:** pagination, sorting, totals and budget spending are SQL queries, so a request costs roughly one page of data instead of the whole table. A composite index on `expenses (user_id, expense_date, id)` backs the main queries.
+- **Versioned schema:** Flyway migrations are the single source of truth for the database structure, and Hibernate only validates it.
+- **Consistent errors:** one exception handler turns domain exceptions into a uniform JSON body. Requests for another user's data return 404 instead of 403, so identifiers can't be probed.
+- **DTOs:** API responses are DTOs, so internal fields (such as a password hash) can't leak.
+
 ## API Endpoints
 
 Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). Endpoints marked *Guest or user* work without logging in (guests only see guest data). To act as a user, send `Authorization: Bearer <token>`.
@@ -145,7 +181,18 @@ The database schema is versioned with [Flyway](https://flywaydb.org/). Migration
 
 The live demo uses a PostgreSQL database on Render's free tier. Free databases expire periodically. When that happens, a new empty one is created and Flyway rebuilds the schema on the next start. Demo data can disappear at any time, so don't enter anything real.
 
-## Running Tests
+## Testing
+
+Most of what can break in this app lives in SQL, constraints and security, so the suite favors a real database over mocks.
+
+| Layer | Tools | What it proves |
+| :--- | :--- | :--- |
+| Unit | JUnit 5, Mockito | Service rules in isolation |
+| Web slice | `@WebMvcTest`, MockMvc | Controller wiring, JSON and status codes |
+| Integration | `@SpringBootTest`, MockMvc, Testcontainers (MariaDB) | Real behavior through the security filters: ownership, pagination, sorting, totals, budgets and error responses |
+| Schema | Testcontainers (MariaDB and PostgreSQL) | Migrations build the schema, constraints and indexes on both databases |
+
+### Running Tests
 
 Requires JDK 21+ and a running Docker daemon (Testcontainers starts throwaway MariaDB and PostgreSQL containers; the first run downloads their images):
 
