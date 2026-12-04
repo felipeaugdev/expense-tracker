@@ -15,6 +15,7 @@ interface SchemaConstraintTests {
 
     JdbcTemplate jdbc();
 
+    @SuppressWarnings("null")
     private long insertUser() {
         String username = "schema_" + UUID.randomUUID();
         jdbc().update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
