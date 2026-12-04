@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +23,7 @@ import com.felipeaugdev.dto.ExpenseCreateRequest;
 import com.felipeaugdev.dto.ExpenseResponse;
 import com.felipeaugdev.dto.ExpenseUpdateRequest;
 import com.felipeaugdev.dto.ImportResult;
+import com.felipeaugdev.dto.PageResponse;
 import com.felipeaugdev.exception.BadRequestException;
 
 import jakarta.validation.Valid;
@@ -66,7 +66,7 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public Page<ExpenseResponse> getExpenses(
+    public PageResponse<ExpenseResponse> getExpenses(
             @RequestParam(defaultValue = "0") int days,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -88,8 +88,8 @@ public class ExpenseController {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(primary, Sort.Order.desc("id")));
 
-        return expenseService.getExpenses(days, getCurrentUser(), pageable)
-                .map(ExpenseResponse::from);
+        return PageResponse.from(
+                expenseService.getExpenses(days, getCurrentUser(), pageable).map(ExpenseResponse::from));
 
     }
 

@@ -114,4 +114,25 @@ class ExpenseListingIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.content[1].description").value("banana"))
                 .andExpect(jsonPath("$.content[2].description").value("cherry"));
     }
+
+    @Test
+    void listResponseHasOurOwnStableShape() throws Exception {
+        String alice = registerAndLogin("alice");
+        createExpense(alice, "One", "FOOD", 5.00);
+        createExpense(alice, "Two", "FOOD", 6.00);
+        createExpense(alice, "Three", "FOOD", 7.00);
+
+        getExpenses(alice, "size=2&page=0")
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.last").value(false))
+                .andExpect(jsonPath("$.pageable").doesNotExist());
+
+        getExpenses(alice, "size=2&page=1")
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.last").value(true));
+    }
 }
