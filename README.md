@@ -37,7 +37,7 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 
 ## Tech Stack
 
-- **Language & Framework:** Java 21 LTS, Spring Boot 3.3 (Spring Web, Spring Data JPA, Spring Security)
+- **Language & Framework:** Java 21 LTS, Spring Boot 3.5 (Spring Web, Spring Data JPA, Spring Security)
 - **Authentication:** JWT (JJWT library)
 - **Frontend:** HTML5, Tailwind CSS (CDN), Vanilla JavaScript (ES6+), Chart.js
 - **Database:** MariaDB 11 (local) / PostgreSQL (live demo on Render), with schema migrations managed by Flyway
@@ -78,10 +78,10 @@ Errors share one JSON shape:
 
 ```json
 {
-    "status": 404,
-    "error": "Not Found",
-    "message": "Budget not found",
-    "timestamp": "2026-11-23T14:02:11.482Z"
+  "status": 404,
+  "error": "Not Found",
+  "message": "Budget not found",
+  "timestamp": "2026-11-23T14:02:11.482Z"
 }
 ```
 
@@ -137,7 +137,7 @@ The script starts the stack, waits until the app is ready, opens the browser, an
 
 The database schema is versioned with [Flyway](https://flywaydb.org/). Migration scripts live in `src/main/resources/db/migration/`, with one folder per supported database (`mariadb/` and `postgresql/`); the right one is chosen automatically. Migrations run on startup, and Hibernate only validates that the entities match the schema (`ddl-auto=validate`).
 
-**To change the schema,** add `V<next_number>__short_description.sql` to both folders. Never edit a migration that has already been applied; add a new one instead.
+**To change the schema,** add `V<next number>__short_description.sql` to both folders. Never edit a migration that has already been applied; add a new one instead.
 
 **Existing databases:** a database created before Flyway was introduced is baselined at version 1 automatically, so there's nothing to do. If you created your local database before custom categories became per-user and see "Failed to create category" when two users pick the same name, reset it with `docker compose down -v` (after backing up your data).
 
