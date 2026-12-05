@@ -21,7 +21,6 @@ import com.felipeaugdev.exception.ResourceNotFoundException;
 import com.felipeaugdev.exception.UnauthorizedException;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings("null")
 public class BudgetServiceTest {
 
     @Mock

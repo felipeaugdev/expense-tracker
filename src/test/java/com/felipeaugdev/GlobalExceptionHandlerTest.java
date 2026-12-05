@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 
 import com.felipeaugdev.exception.ResourceNotFoundException;
 
-@SuppressWarnings("null")
 class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();

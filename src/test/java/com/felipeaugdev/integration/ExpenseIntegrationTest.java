@@ -13,7 +13,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-@SuppressWarnings("null")
 class ExpenseIntegrationTest extends AbstractIntegrationTest {
 
     @Test
