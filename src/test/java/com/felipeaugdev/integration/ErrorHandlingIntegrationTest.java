@@ -14,9 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
-@SuppressWarnings("null")
 class ErrorHandlingIntegrationTest extends AbstractIntegrationTest {
 
     @Test

@@ -12,11 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 class BudgetIntegrationTest extends AbstractIntegrationTest {
 
-    @SuppressWarnings("null")
     private ResultActions setBudget(String token, String category, double amount) throws Exception {
         var request = post("/api/budgets")
                 .contentType(MediaType.APPLICATION_JSON)
