@@ -10,21 +10,20 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.felipeaugdev.dto.AuthRequest;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig.class)
-@SuppressWarnings("null")
 public abstract class AbstractIntegrationTest {
 
     @Autowired
@@ -49,7 +48,7 @@ public abstract class AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        return objectMapper.readTree(response).get("token").asText();
+        return objectMapper.readTree(response).get("token").asString();
     }
 
     /** Creates a custom category. Pass a null token to act as a guest. */
@@ -96,8 +95,8 @@ public abstract class AbstractIntegrationTest {
         Map<String, Object> update = Map.of(
                 "amount", expense.get("amount").decimalValue(),
                 "date", date.toString(),
-                "description", expense.get("description").asText(),
-                "category", expense.get("category").asText());
+                "description", expense.get("description").asString(),
+                "category", expense.get("category").asString());
 
         mockMvc.perform(put("/api/expenses/" + expense.get("id").asInt())
                 .header("Authorization", "Bearer " + token)
