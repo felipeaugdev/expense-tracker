@@ -20,7 +20,6 @@ class CategoryIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void customCategoriesAreOnlyListedForTheirOwner() throws Exception {
         String alice = registerAndLogin("alice");
         String bob = registerAndLogin("bob");

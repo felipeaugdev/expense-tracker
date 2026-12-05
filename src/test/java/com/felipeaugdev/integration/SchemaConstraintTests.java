@@ -15,7 +15,6 @@ interface SchemaConstraintTests {
 
     JdbcTemplate jdbc();
 
-    @SuppressWarnings("null")
     private long insertUser() {
         String username = "schema_" + UUID.randomUUID();
         jdbc().update("INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
@@ -47,7 +46,6 @@ interface SchemaConstraintTests {
     }
 
     @Test
-    @SuppressWarnings("null")
     default void aUserCanOnlyHaveOneBudgetPerCategory() {
         long alice = insertUser();
         long foodId = jdbc().queryForObject(
@@ -70,7 +68,6 @@ interface SchemaConstraintTests {
     }
 
     @Test
-    @SuppressWarnings("null")
     default void expenseListingIndexExists() {
         Boolean found = jdbc().execute((ConnectionCallback<Boolean>) connection -> {
             try (ResultSet indexes = connection.getMetaData()

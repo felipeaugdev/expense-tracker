@@ -82,7 +82,6 @@ class ExpenseSummaryIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @SuppressWarnings("null")
     void exportContainsOnlyTheUsersOwnExpenses() throws Exception {
         String alice = registerAndLogin("alice");
         String bob = registerAndLogin("bob");
