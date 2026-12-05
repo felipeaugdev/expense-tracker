@@ -63,7 +63,6 @@ public class BudgetService {
         return toResponse(saved, user);
     }
 
-    @SuppressWarnings("null")
     public void deleteBudget(User user, Long budgetId) {
         if (user == null) {
             throw new UnauthorizedException("You must be logged in to delete a budget");
