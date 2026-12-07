@@ -37,7 +37,7 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 
 ## Tech Stack
 
-- **Language & Framework:** Java 21 LTS, Spring Boot 3.5 (Spring Web, Spring Data JPA, Spring Security)
+- **Language & Framework:** Java 21 LTS, Spring Boot 4.1 (Spring Web, Spring Data JPA, Spring Security)
 - **Authentication:** JWT (JJWT library)
 - **Frontend:** HTML5, Tailwind CSS (CDN), Vanilla JavaScript (ES6+), Chart.js
 - **Database:** MariaDB 11 (local) / PostgreSQL (live demo on Render), with schema migrations managed by Flyway
