@@ -13,6 +13,17 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [December 1–5 2026] - Upgrade: Spring Boot 3.3 → 3.5 → 4.1
+* **The issue:** Spring Boot 3.3.2 was past the end of its open-source support (June 2025), so it no longer received security fixes. Even 3.5 had reached its end in June 2026.
+* **The plan:** Two hops. First 3.5.16 (clear deprecations, `@MockBean` → `@MockitoBean`), then 4.1 following Spring's migration guide.
+* **What changed:**
+  * Modular starters (`webmvc`, `flyway`, per-technology test starters), Testcontainers 2 (renamed artifacts, relocated non-generic container classes), Jackson 3 in tests (annotations keep their package), springdoc 3.2.1 and jjwt 0.13.
+  * Used the properties migrator once (nothing needed renaming) and removed it.
+  * Returned my own `PageResponse` DTO instead of Spring's `Page`, because Spring Data warned its JSON isn't stable.
+  * Removed the redundant Hibernate dialect setting and the Testcontainers version override.
+* **Verification:** The full suite (85 tests, MariaDB and Postgres via Testcontainers) passes, warnings were compared before and after each hop.
+* **Lesson learned:** Upgrading in two small hops with a good test suite made a risky major upgrade much safer. I learned to fix only the first error (when there are any), read the coordinates in a Maven message carefully, and treat "version is missing" as "I don't recognize this dependency".
+
 ### [November 29 2026] - Performance: Composite Index for Expense Queries
 * **The issue:** The expense list, date-ranged totals and budget spending all filter by user and date and sort newest first. Without a matching index the database had to read and sort all of the user's rows on every request (`Using filesort` in `EXPLAIN`), and Postgres had no index on `expenses.user_id` at all.
 * **The fix:** `V2__expense_indexes.sql` (both vendor folders) adds `idx_expenses_user_date` on `(user_id, expense_date, id)`. It was my first real Flyway migration after the V1 baseline.
