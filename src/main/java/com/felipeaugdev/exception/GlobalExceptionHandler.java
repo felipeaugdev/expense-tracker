@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.exception;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.felipeaugdev.dto.ErrorResponse;
-import com.felipeaugdev.exception.ApiException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

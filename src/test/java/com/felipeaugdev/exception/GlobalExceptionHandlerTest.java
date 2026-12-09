@@ -1,12 +1,10 @@
-package com.felipeaugdev;
+package com.felipeaugdev.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-
-import com.felipeaugdev.exception.ResourceNotFoundException;
 
 class GlobalExceptionHandlerTest {
 
