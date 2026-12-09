@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.felipeaugdev.MonthOverMonthReport;
 import com.felipeaugdev.dto.ExpenseUpdateRequest;
 import com.felipeaugdev.dto.ImportResult;
 import com.felipeaugdev.exception.BadRequestException;

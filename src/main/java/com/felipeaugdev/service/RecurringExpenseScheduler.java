@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

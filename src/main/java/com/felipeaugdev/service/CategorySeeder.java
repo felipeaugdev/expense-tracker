@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.service;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;

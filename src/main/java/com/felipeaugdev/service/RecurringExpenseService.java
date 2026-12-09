@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.service;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -9,6 +9,7 @@ import com.felipeaugdev.dto.ExpenseCreateRequest;
 import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.security.JwtUtils;
+import com.felipeaugdev.service.ExpenseService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

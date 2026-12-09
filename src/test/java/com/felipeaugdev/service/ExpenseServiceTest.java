@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.felipeaugdev.MonthOverMonthReport;
 import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.repository.CategoryRepository;
