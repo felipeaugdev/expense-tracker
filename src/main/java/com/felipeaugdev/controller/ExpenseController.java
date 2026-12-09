@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.controller;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -19,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.felipeaugdev.MonthOverMonthReport;
 import com.felipeaugdev.dto.ExpenseCreateRequest;
 import com.felipeaugdev.dto.ExpenseResponse;
 import com.felipeaugdev.dto.ExpenseUpdateRequest;

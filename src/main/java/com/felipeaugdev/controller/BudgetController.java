@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.controller;
 
 import java.util.List;
 

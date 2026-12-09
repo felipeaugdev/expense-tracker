@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -19,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import tools.jackson.databind.ObjectMapper;
+
 import com.felipeaugdev.dto.AuthRequest;
 import com.felipeaugdev.model.User;
 import com.felipeaugdev.repository.UserRepository;
