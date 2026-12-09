@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.dto;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
