@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import com.felipeaugdev.dto.AuthRequest;
 import com.felipeaugdev.dto.AuthResponse;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.UserRepository;
 import com.felipeaugdev.security.JwtUtils;
 
 @RestController
