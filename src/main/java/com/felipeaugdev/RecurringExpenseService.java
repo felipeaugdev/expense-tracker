@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.model.RecurringExpense;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.ExpenseRepository;
+import com.felipeaugdev.repository.RecurringExpenseRepository;
 
 @Service
 public class RecurringExpenseService {

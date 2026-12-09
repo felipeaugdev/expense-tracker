@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.repository;
 
 import java.util.List;
 import java.util.Optional;

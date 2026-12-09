@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

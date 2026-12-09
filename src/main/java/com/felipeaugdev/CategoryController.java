@@ -18,6 +18,7 @@ import com.felipeaugdev.exception.ConflictException;
 import com.felipeaugdev.exception.UnauthorizedException;
 import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.CategoryRepository;
 
 import jakarta.validation.Valid;
 

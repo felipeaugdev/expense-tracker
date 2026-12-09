@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.felipeaugdev.CategoryRepository;
+import com.felipeaugdev.repository.CategoryRepository;
 
 class ApplicationContextIntegrationTest extends AbstractIntegrationTest {
 

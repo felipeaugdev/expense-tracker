@@ -22,6 +22,9 @@ import com.felipeaugdev.exception.UnauthorizedException;
 import com.felipeaugdev.model.Budget;
 import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.BudgetRepository;
+import com.felipeaugdev.repository.CategoryRepository;
+import com.felipeaugdev.repository.ExpenseRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class BudgetServiceTest {

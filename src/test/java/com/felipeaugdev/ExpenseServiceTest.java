@@ -17,6 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.Expense;
+import com.felipeaugdev.repository.CategoryRepository;
+import com.felipeaugdev.repository.ExpenseRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class ExpenseServiceTest {

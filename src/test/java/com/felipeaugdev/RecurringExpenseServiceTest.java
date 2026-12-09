@@ -20,6 +20,8 @@ import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.model.RecurringExpense;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.ExpenseRepository;
+import com.felipeaugdev.repository.RecurringExpenseRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class RecurringExpenseServiceTest {

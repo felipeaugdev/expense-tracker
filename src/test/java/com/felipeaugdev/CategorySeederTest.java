@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.felipeaugdev.model.Category;
+import com.felipeaugdev.repository.CategoryRepository;
 
 @ExtendWith(MockitoExtension.class)
 @SuppressWarnings("null")

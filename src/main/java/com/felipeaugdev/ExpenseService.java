@@ -22,6 +22,9 @@ import com.felipeaugdev.model.Category;
 import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.model.RecurringExpense;
 import com.felipeaugdev.model.User;
+import com.felipeaugdev.repository.CategoryRepository;
+import com.felipeaugdev.repository.CategoryTotal;
+import com.felipeaugdev.repository.ExpenseRepository;
 
 @Service
 public class ExpenseService {

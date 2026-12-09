@@ -4,6 +4,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import com.felipeaugdev.model.Category;
+import com.felipeaugdev.repository.CategoryRepository;
 
 @Component
 public class CategorySeeder implements CommandLineRunner {
