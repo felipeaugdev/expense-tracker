@@ -16,6 +16,8 @@ import com.felipeaugdev.dto.CategoryRequest;
 import com.felipeaugdev.dto.CategoryResponse;
 import com.felipeaugdev.exception.ConflictException;
 import com.felipeaugdev.exception.UnauthorizedException;
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.User;
 
 import jakarta.validation.Valid;
 

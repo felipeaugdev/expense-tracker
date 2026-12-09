@@ -1,4 +1,4 @@
-package com.felipeaugdev;
+package com.felipeaugdev.model;
 
 import jakarta.persistence.*;
 

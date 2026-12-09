@@ -5,8 +5,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.felipeaugdev.User;
 import com.felipeaugdev.UserRepository;
+import com.felipeaugdev.model.User;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {

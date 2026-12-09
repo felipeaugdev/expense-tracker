@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.felipeaugdev.model.Expense;
+
 @Repository
 public interface ExpenseRepository extends JpaRepository<Expense, Integer> {
 

@@ -18,6 +18,10 @@ import com.felipeaugdev.dto.ExpenseUpdateRequest;
 import com.felipeaugdev.dto.ImportResult;
 import com.felipeaugdev.exception.BadRequestException;
 import com.felipeaugdev.exception.ResourceNotFoundException;
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.Expense;
+import com.felipeaugdev.model.RecurringExpense;
+import com.felipeaugdev.model.User;
 
 @Service
 public class ExpenseService {

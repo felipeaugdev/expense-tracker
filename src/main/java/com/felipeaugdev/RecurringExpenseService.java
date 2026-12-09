@@ -7,6 +7,10 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.felipeaugdev.model.Expense;
+import com.felipeaugdev.model.RecurringExpense;
+import com.felipeaugdev.model.User;
+
 @Service
 public class RecurringExpenseService {
 

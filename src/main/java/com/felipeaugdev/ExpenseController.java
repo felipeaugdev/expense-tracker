@@ -25,6 +25,8 @@ import com.felipeaugdev.dto.ExpenseUpdateRequest;
 import com.felipeaugdev.dto.ImportResult;
 import com.felipeaugdev.dto.PageResponse;
 import com.felipeaugdev.exception.BadRequestException;
+import com.felipeaugdev.model.Expense;
+import com.felipeaugdev.model.User;
 
 import jakarta.validation.Valid;
 

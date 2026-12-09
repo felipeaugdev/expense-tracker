@@ -1,6 +1,6 @@
 package com.felipeaugdev.dto;
 
-import com.felipeaugdev.Category;
+import com.felipeaugdev.model.Category;
 
 public class CategoryResponse {
 

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.felipeaugdev.dto.BudgetRequest;
 import com.felipeaugdev.dto.BudgetResponse;
+import com.felipeaugdev.model.User;
 
 import jakarta.validation.Valid;
 

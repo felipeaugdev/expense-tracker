@@ -6,6 +6,8 @@ import java.util.List;
 
 import tools.jackson.databind.ObjectMapper;
 import com.felipeaugdev.dto.ExpenseCreateRequest;
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.Expense;
 import com.felipeaugdev.security.JwtUtils;
 
 import org.junit.jupiter.api.Test;

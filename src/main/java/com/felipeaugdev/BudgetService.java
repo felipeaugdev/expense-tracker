@@ -12,6 +12,9 @@ import com.felipeaugdev.dto.BudgetResponse;
 import com.felipeaugdev.exception.BadRequestException;
 import com.felipeaugdev.exception.ResourceNotFoundException;
 import com.felipeaugdev.exception.UnauthorizedException;
+import com.felipeaugdev.model.Budget;
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.User;
 
 @Service
 public class BudgetService {

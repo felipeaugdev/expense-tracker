@@ -3,7 +3,7 @@ package com.felipeaugdev.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.felipeaugdev.Expense;
+import com.felipeaugdev.model.Expense;
 
 public class ExpenseResponse {
     private Integer id;

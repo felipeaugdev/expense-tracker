@@ -15,6 +15,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.Expense;
+
 @ExtendWith(MockitoExtension.class)
 public class ExpenseServiceTest {
 

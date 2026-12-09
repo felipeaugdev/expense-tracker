@@ -16,6 +16,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.felipeaugdev.model.Category;
+import com.felipeaugdev.model.Expense;
+import com.felipeaugdev.model.RecurringExpense;
+import com.felipeaugdev.model.User;
+
 @ExtendWith(MockitoExtension.class)
 public class RecurringExpenseServiceTest {
 

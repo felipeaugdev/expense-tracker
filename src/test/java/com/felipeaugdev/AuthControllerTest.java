@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import tools.jackson.databind.ObjectMapper;
 import com.felipeaugdev.dto.AuthRequest;
+import com.felipeaugdev.model.User;
 import com.felipeaugdev.security.JwtUtils;
 
 @WebMvcTest(AuthController.class)

@@ -3,6 +3,8 @@ package com.felipeaugdev;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import com.felipeaugdev.model.Category;
+
 @Component
 public class CategorySeeder implements CommandLineRunner {
 
