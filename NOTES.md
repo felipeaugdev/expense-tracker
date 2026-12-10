@@ -13,6 +13,14 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [December 8–9 2026] - Refactor: Package Structure by Layer
+* **The issue:** All 24 main classes lived in a single package, so the structure of the application wasn't visible from the project tree.
+* **The fix:** Moved the classes into `controller`, `service`, `repository`, `model`, `dto`, `exception` and `security`, one layer at a time, with `mvn test` and a commit after each move. Unit tests moved to mirrored packages in `src/test`, together with the classes they test.
+* **What I learned:**
+  * A package is a name, not a folder: tests in `src/test` can share a package with the code they test, so they need no import and can see package-private members.
+  * Moving a class and its test in the same commit keeps every commit compiling.
+* **Result:** Behavior unchanged, and the project tree looks much nicer and more organized now.
+
 ### [December 1–5 2026] - Upgrade: Spring Boot 3.3 → 3.5 → 4.1
 * **The issue:** Spring Boot 3.3.2 was past the end of its open-source support (June 2025), so it no longer received security fixes. Even 3.5 had reached its end in June 2026.
 * **The plan:** Two hops. First 3.5.16 (clear deprecations, `@MockBean` → `@MockitoBean`), then 4.1 following Spring's migration guide.
