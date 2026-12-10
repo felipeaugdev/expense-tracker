@@ -173,6 +173,7 @@ Validation errors (400) also include a `fieldErrors` object mapping each invalid
    - **Web Dashboard:** `http://localhost:8080/`
    - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
    - **REST API Base:** `http://localhost:8080/api/expenses`
+   *(Local SQL logs: Activate the `dev` Spring profile (`SPRING_PROFILES_ACTIVE=dev` or `--spring.profiles.active=dev`) to log SQL statements and bound parameters.)*
 
 4. **Stop the stack:**
    ```bash
