@@ -73,6 +73,26 @@ erDiagram
 
 A `NULL` `user_id` means a system category or guest data.
 
+### Project Structure
+
+```
+src/main/java/com/felipeaugdev/
+├── Main.java
+├── controller/    REST endpoints: request handling and validation
+├── service/       Business rules, ownership checks, scheduled jobs and seeding
+├── repository/    Spring Data repositories and query projections
+├── model/         JPA entities
+├── dto/           Request/response objects (the API contract)
+├── exception/     Domain exceptions and the global error handler
+└── security/      JWT filter, token utilities and security configuration
+
+src/test/java/com/felipeaugdev/
+├── controller/ service/ exception/   unit and web-slice tests, mirroring the main packages
+└── integration/                      end-to-end and schema tests (Testcontainers)
+```
+
+The layers depend in one direction: controllers call services, services call repositories, and repositories work on entities. Entities never depend on the layers above them.
+
 ### Key Design Decisions
 
 - **Optional accounts:** guests and registered users share the same tables. Ownership is a nullable `user_id`.
