@@ -13,6 +13,12 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [December 11 2026] - Bugfix: Invalid Tokens No Longer Fall Back to Guest
+* **The issue:** A stale token (expired, signed with another secret, or for a user that no longer exists) was silently treated as "no token", so the UI showed me as logged in while the API served guest data, and writes could land in the guest bucket. An earlier `catch (Exception)` and a 90-day lifetime only hid the problem. It was just a band-aid on a real issue.
+* **The fix:** The JWT filter now rejects a present-but-bad token with 401 in the standard error shape and catches only token-related exceptions. The front-end wraps `fetch` in `apiFetch`, which logs out, shows a "session expired" message and reloads as a guest on any 401 when a token was sent. The token lifetime went from 90 to 7 days.
+* **Verification:** Integration tests forge garbage, expired, wrongly signed and deleted-user tokens. I reproduced the old bug by rotating the JWT secret locally and confirmed it is gone.
+* **Lesson learned:** Failing silently is a bug generator. A bad credential should fail loudly, and the layer that can see the problem (the server) must tell the layer that can fix the user's situation (the UI).
+
 ### [December 8–9 2026] - Refactor: Package Structure by Layer
 * **The issue:** All 24 main classes lived in a single package, so the structure of the application wasn't visible from the project tree.
 * **The fix:** Moved the classes into `controller`, `service`, `repository`, `model`, `dto`, `exception` and `security`, one layer at a time, with `mvn test` and a commit after each move. Unit tests moved to mirrored packages in `src/test`, together with the classes they test.

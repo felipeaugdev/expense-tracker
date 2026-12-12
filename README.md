@@ -146,7 +146,7 @@ Validation errors (400) also include a `fieldErrors` object mapping each invalid
 | Status | Meaning |
 | :--- | :--- |
 | `400` | Invalid input (validation failure, unknown category, empty upload) |
-| `401` | Login required |
+| `401` | Login required, or the token is missing, invalid or expired |
 | `404` | Not found, or it belongs to another user |
 | `409` | Conflict with existing data (for example a duplicate category name) |
 
