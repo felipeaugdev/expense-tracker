@@ -71,6 +71,7 @@ const TRANSLATIONS = {
     invalidCredentials: "Invalid username or password",
     usernameTaken: "Username is already taken",
     registrationFailed: "Registration failed",
+    sessionExpired: "Your session has expired. Please log in again.",
     budgetsTitle: "Budgets",
     setEditBudgets: "+ Set / Edit",
     noBudgets: "No budgets set yet",
@@ -158,6 +159,7 @@ const TRANSLATIONS = {
     invalidCredentials: "Usuário ou senha inválidos",
     usernameTaken: "Nome de usuário já está em uso",
     registrationFailed: "Falha ao criar conta",
+    sessionExpired: "Sua sessão expirou. Por favor, faça login novamente.",
     budgetsTitle: "Orçamentos",
     setEditBudgets: "+ Definir / Editar",
     noBudgets: "Nenhum orçamento definido",
@@ -315,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        const response = await fetch("/api/categories", {
+        const response = await apiFetch("/api/categories", {
           method: "POST",
           headers: getAuthHeaders(),
           body: JSON.stringify({ name }),
@@ -486,6 +488,19 @@ function updateAmountPlaceholder() {
   input.placeholder = currentCurrency === "BRL" ? "0,00" : "0.00";
 }
 
+async function apiFetch(url, options = {}) {
+  const response = await fetch(url, options);
+  if (response.status === 401 && authToken) {
+    handleSessionExpired();
+  }
+  return response;
+}
+
+function handleSessionExpired() {
+  logout();
+  showToast(TRANSLATIONS[currentLang].sessionExpired, "error");
+}
+
 function getAuthHeaders() {
   const headers = { "Content-Type": "application/json" };
   if (authToken) {
@@ -506,7 +521,7 @@ async function initDashboard() {
 
 async function loadMonthlyReport() {
   try {
-    const response = await fetch(`${API_BASE_URL}/monthly-report`, {
+    const response = await apiFetch(`${API_BASE_URL}/monthly-report`, {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to fetch monthly report");
@@ -539,7 +554,7 @@ async function loadCategoryTotals(days = "") {
     const url = days
       ? `${API_BASE_URL}/category-totals?days=${days}`
       : `${API_BASE_URL}/category-totals`;
-    const response = await fetch(url, {
+    const response = await apiFetch(url, {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to fetch category totals");
@@ -643,7 +658,7 @@ async function loadTransactions(days = "", append = false) {
     params.set("size", 20);
 
     const url = `${API_BASE_URL}?${params.toString()}`;
-    const response = await fetch(url, {
+    const response = await apiFetch(url, {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to fetch transactions");
@@ -756,7 +771,7 @@ async function handleAddExpense(e) {
   }
 
   try {
-    const response = await fetch(API_BASE_URL, {
+    const response = await apiFetch(API_BASE_URL, {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({
@@ -797,7 +812,7 @@ async function deleteExpense(id) {
       ? `${API_BASE_URL}/${id}?stopRecurring=true`
       : `${API_BASE_URL}/${id}`;
 
-    const response = await fetch(url, {
+    const response = await apiFetch(url, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -812,7 +827,7 @@ async function deleteExpense(id) {
 
 async function loadCategories() {
   try {
-    const response = await fetch("/api/categories", {
+    const response = await apiFetch("/api/categories", {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to load categories");
@@ -879,7 +894,7 @@ async function loadBudgets() {
   }
 
   try {
-    const response = await fetch("/api/budgets", {
+    const response = await apiFetch("/api/budgets", {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to load budgets");
@@ -1049,7 +1064,7 @@ async function handleEditSubmit(e) {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/${id}`, {
+    const response = await apiFetch(`${API_BASE_URL}/${id}`, {
       method: "PUT",
       headers: getAuthHeaders(),
       body: JSON.stringify({
@@ -1274,7 +1289,7 @@ async function populateBudgetCategorySelect() {
   if (!select) return;
 
   try {
-    const response = await fetch("/api/categories", {
+    const response = await apiFetch("/api/categories", {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to load categories");
@@ -1301,7 +1316,7 @@ async function loadBudgetsForModal() {
   if (!container) return;
 
   try {
-    const response = await fetch("/api/budgets", {
+    const response = await apiFetch("/api/budgets", {
       headers: getAuthHeaders(),
     });
     if (!response.ok) throw new Error("Failed to load budgets");
@@ -1376,7 +1391,7 @@ async function handleBudgetAmountChange(e) {
   }
 
   try {
-    const response = await fetch("/api/budgets", {
+    const response = await apiFetch("/api/budgets", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({ category, amount }),
@@ -1396,7 +1411,7 @@ async function handleDeleteBudget(e) {
   if (!confirm(TRANSLATIONS[currentLang].deleteBudgetConfirm)) return;
 
   try {
-    const response = await fetch(`/api/budgets/${id}`, {
+    const response = await apiFetch(`/api/budgets/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -1421,7 +1436,7 @@ async function handleAddBudget() {
   }
 
   try {
-    const response = await fetch("/api/budgets", {
+    const response = await apiFetch("/api/budgets", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({ category, amount }),
@@ -1457,7 +1472,7 @@ function closeExportImportModal() {
 
 async function handleExportCsv() {
   try {
-    const response = await fetch(`${API_BASE_URL}/export`, {
+    const response = await apiFetch(`${API_BASE_URL}/export`, {
       headers: getAuthHeaders(),
     });
 
@@ -1493,7 +1508,7 @@ async function handleImportCsv() {
   formData.append("file", file);
 
   try {
-    const response = await fetch(`${API_BASE_URL}/import`, {
+    const response = await apiFetch(`${API_BASE_URL}/import`, {
       method: "POST",
       headers: {
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
