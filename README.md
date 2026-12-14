@@ -127,6 +127,7 @@ Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). 
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Create a new user account |
 | `POST` | `/api/auth/login`    | Obtain a JWT token |
+*(A request without a token is treated as a guest. A request with an invalid or expired token is rejected with 401.)*
 
 ### Error Responses
 
