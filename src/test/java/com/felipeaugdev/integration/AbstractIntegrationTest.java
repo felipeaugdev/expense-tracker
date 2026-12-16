@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -32,8 +33,20 @@ public abstract class AbstractIntegrationTest {
     @Autowired
     protected ObjectMapper objectMapper;
 
-    /** Registers a brand-new user through the real API and returns their JWT. */
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    /** Registers a brand-new regular user through the real API and returns their JWT. */
     protected String registerAndLogin(String usernamePrefix) throws Exception {
+        return registerAndLogin(usernamePrefix, "USER");
+    }
+
+    /** Registers a brand-new user, promotes them to ADMIN in the database, and returns their JWT. */
+    protected String registerAdminAndLogin(String usernamePrefix) throws Exception {
+        return registerAndLogin(usernamePrefix, "ADMIN");
+    }
+
+    private String registerAndLogin(String usernamePrefix, String role) throws Exception {
         String username = usernamePrefix + "_" + UUID.randomUUID().toString().substring(0, 8);
         String body = objectMapper.writeValueAsString(new AuthRequest(username, "password123"));
 
@@ -41,6 +54,10 @@ public abstract class AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
                 .andExpect(status().isCreated());
+
+        if (!"USER".equals(role)) {
+            jdbcTemplate.update("UPDATE users SET role = ? WHERE username = ?", role, username);
+        }
 
         String response = mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
