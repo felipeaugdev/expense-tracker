@@ -121,6 +121,7 @@ Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). 
 | `POST`   | `/api/budgets`            | Login required | Create or update the budget for a category |
 | `DELETE` | `/api/budgets/{id}`       | Login required | Delete one of your budgets |
 | `POST`   | `/api/recurring/generate` | Admin          | Manually trigger generation of due recurring expenses (for testing/development) |
+| `GET`    | `/api/admin/users`        | Admin          | Paginated list of users (only id, username and role). Optional `page` and `size` (max 100) |
 
 ### Authentication Endpoints
 | Method | Endpoint | Description |
