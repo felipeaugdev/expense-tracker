@@ -120,7 +120,7 @@ Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). 
 | `GET`    | `/api/budgets`            | Login required | List your budgets with spent, remaining and percentage for the current month (guests get an empty list) |
 | `POST`   | `/api/budgets`            | Login required | Create or update the budget for a category |
 | `DELETE` | `/api/budgets/{id}`       | Login required | Delete one of your budgets |
-| `POST`   | `/api/recurring/generate` | Guest or user  | Manually trigger generation of due recurring expenses (for testing/development) |
+| `POST`   | `/api/recurring/generate` | Admin          | Manually trigger generation of due recurring expenses (for testing/development) |
 
 ### Authentication Endpoints
 | Method | Endpoint | Description |
