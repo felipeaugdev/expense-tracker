@@ -36,17 +36,12 @@ public abstract class AbstractIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    /** Registers a brand-new regular user through the real API and returns their JWT. */
-    protected String registerAndLogin(String usernamePrefix) throws Exception {
-        return registerAndLogin(usernamePrefix, "USER");
+    /** A user created for a test: who they are and how to act as them. */
+    protected record TestUser(String username, long id, String token) {
     }
 
-    /** Registers a brand-new user, promotes them to ADMIN in the database, and returns their JWT. */
-    protected String registerAdminAndLogin(String usernamePrefix) throws Exception {
-        return registerAndLogin(usernamePrefix, "ADMIN");
-    }
-
-    private String registerAndLogin(String usernamePrefix, String role) throws Exception {
+    /** Registers a new user through the real API (promoting them in the database if needed) and logs them in. */
+    protected TestUser createUser(String usernamePrefix, String role) throws Exception {
         String username = usernamePrefix + "_" + UUID.randomUUID().toString().substring(0, 8);
         String body = objectMapper.writeValueAsString(new AuthRequest(username, "password123"));
 
@@ -64,8 +59,20 @@ public abstract class AbstractIntegrationTest {
                 .content(body))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
+        String token = objectMapper.readTree(response).get("token").asString();
 
-        return objectMapper.readTree(response).get("token").asString();
+        Long id = jdbcTemplate.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
+        return new TestUser(username, id, token);
+    }
+
+    /** Registers a new regular user through the real API and returns their JWT. */
+    protected String registerAndLogin(String usernamePrefix) throws Exception {
+        return createUser(usernamePrefix, "USER").token();
+    }
+
+    /** Registers a new user, promotes them to ADMIN in the database, and returns their JWT. */
+    protected String registerAdminAndLogin(String usernamePrefix) throws Exception {
+        return createUser(usernamePrefix, "ADMIN").token();
     }
 
     /** Creates a custom category. Pass a null token to act as a guest. */
