@@ -123,6 +123,7 @@ Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). 
 | `POST`   | `/api/recurring/generate` | Admin          | Manually trigger generation of due recurring expenses (for testing/development) |
 | `GET`    | `/api/admin/users`        | Admin          | Paginated list of users (only id, username and role). Optional `page` and `size` (max 100) |
 | `PUT`    | `/api/admin/users/{id}/role` | Admin       | Promote or demote a user. Body: `{"role": "USER"}` or `{"role": "ADMIN"}`. Admins cannot change their own role |
+| `DELETE` | `/api/admin/users/{id}`   | Admin          | Delete a user and all their data. Admins cannot delete themselves, and other admins must be demoted first |
 
 ### Authentication Endpoints
 | Method | Endpoint | Description |
