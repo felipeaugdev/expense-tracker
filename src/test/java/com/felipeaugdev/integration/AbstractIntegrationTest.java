@@ -34,7 +34,7 @@ public abstract class AbstractIntegrationTest {
     protected ObjectMapper objectMapper;
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    protected JdbcTemplate jdbcTemplate;
 
     /** A user created for a test: who they are and how to act as them. */
     protected record TestUser(String username, long id, String token) {
