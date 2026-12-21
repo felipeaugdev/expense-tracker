@@ -194,6 +194,12 @@ Instead of typing Docker commands, you can use the provided scripts:
 
 The script starts the stack, waits until the app is ready, opens the browser, and stops everything automatically when you press any key (Windows) or Enter (Linux) in the terminal.
 
+### Admin account (optional)
+
+Registration only creates regular users. To get an admin, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (12+ characters) in your `.env` file (see `.env.example`). The account is created on startup if the username is free. Existing accounts are never modified. Admins can list users, change roles, delete users with their data, and trigger recurring-expense generation, but they cannot see anyone's expenses.
+
+The live demo has no public admin credentials.
+
 ## Database & Migrations
 
 The database schema is versioned with [Flyway](https://flywaydb.org/). Migration scripts live in `src/main/resources/db/migration/`, with one folder per supported database (`mariadb/` and `postgresql/`); the right one is chosen automatically. Migrations run on startup, and Hibernate only validates that the entities match the schema (`ddl-auto=validate`).
