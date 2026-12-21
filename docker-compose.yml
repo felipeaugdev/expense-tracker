@@ -40,6 +40,8 @@ services:
       DB_USER: ${DB_USER:-expense_user}
       DB_PASS: ${DB_PASS:-change_me}
       JWT_SECRET: ${JWT_SECRET:-ThisIsADevOnlySecretKey!}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
