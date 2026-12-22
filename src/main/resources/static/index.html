@@ -84,7 +84,7 @@
           </p> -->
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <!-- Dark Mode Toggle Button -->
           <button
             id="theme-toggle"
@@ -148,6 +148,16 @@
             class="text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition duration-200"
           >
             Log In / Register
+          </button>
+
+          <!-- Admin Button (visible to admins only) -->
+          <button
+            id="admin-button"
+            type="button"
+            data-i18n="adminButton"
+            class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition duration-200"
+          >
+            Admin
           </button>
 
           <span
@@ -605,6 +615,33 @@
             Log In
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div
+      id="admin-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50"
+    >
+      <div
+        class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-2xl mx-4 p-6 border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto"
+      >
+        <div class="flex justify-between items-center mb-5">
+          <h2
+            data-i18n="adminTitle"
+            class="text-xl font-bold text-slate-900 dark:text-white"
+          >
+            Admin Panel
+          </h2>
+          <button
+            id="admin-modal-close"
+            type="button"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-2xl leading-none"
+          >
+            &times;
+          </button>
+        </div>
+        <div id="admin-content"></div>
       </div>
     </div>
 

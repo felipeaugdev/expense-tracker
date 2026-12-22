@@ -101,6 +101,8 @@ const TRANSLATIONS = {
     importTooltip:
       "Expected format: Date,Description,Category,Amount\nExample:\n2025-10-15,Groceries,FOOD,45.90\n2025-10-16,Uber,TRANSPORTATION,12.50\n\n- Date must be YYYY-MM-DD\n- Amount must be a positive number\n- Unknown categories become OTHER",
     importFinished: "Import finished — Added: {added}, Failed: {failed}",
+    adminButton: "Admin",
+    adminTitle: "Admin Panel",
   },
   pt: {
     title: "Controle de Despesas",
@@ -192,6 +194,8 @@ const TRANSLATIONS = {
       "Formato esperado: Data,Descrição,Categoria,Valor\nExemplo:\n2025-10-15,Supermercado,FOOD,45.90\n2025-10-16,Uber,TRANSPORTATION,12.50\n\n- A data deve estar no formato AAAA-MM-DD\n- O valor deve ser um número positivo\n- Categorias desconhecidas viram OTHER",
     importFinished:
       "Importação concluída — Adicionadas: {added}, Falhas: {failed}",
+    adminButton: "Admin",
+    adminTitle: "Painel do Administrador",
   },
 };
 
@@ -210,12 +214,15 @@ if (!currentTheme) {
 
 let authToken = localStorage.getItem("jwt_token") || null;
 let currentUser = localStorage.getItem("current_user") || null;
+let currentRole = localStorage.getItem("current_role") || null;
 
 if (authToken && isTokenExpired(authToken)) {
   authToken = null;
   currentUser = null;
+  currentRole = null;
   localStorage.removeItem("jwt_token");
   localStorage.removeItem("current_user");
+  localStorage.removeItem("current_role");
 }
 
 let loadedExpenses = [];
@@ -286,6 +293,16 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("auth-form")
     ?.addEventListener("submit", handleAuthSubmit);
+
+  document
+    .getElementById("admin-button")
+    ?.addEventListener("click", openAdminModal);
+  document
+    .getElementById("admin-modal-close")
+    ?.addEventListener("click", closeAdminModal);
+  document.getElementById("admin-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "admin-modal") closeAdminModal();
+  });
 
   document
     .getElementById("show-new-category")
@@ -1110,6 +1127,10 @@ function updateAuthUI() {
     );
     authButton.classList.add("bg-indigo-600", "hover:bg-indigo-700");
   }
+
+  document
+    .getElementById("admin-button")
+    ?.classList.toggle("hidden", !isAdmin());
 }
 
 function openAuthModal() {
@@ -1203,9 +1224,11 @@ async function handleAuthSubmit(e) {
       const data = await response.json();
       authToken = data.token;
       currentUser = data.username;
+      currentRole = data.role;
 
       localStorage.setItem("jwt_token", authToken);
       localStorage.setItem("current_user", currentUser);
+      localStorage.setItem("current_role", currentRole);
 
       closeAuthModal();
       updateAuthUI();
@@ -1243,8 +1266,11 @@ async function handleAuthSubmit(e) {
 function logout() {
   authToken = null;
   currentUser = null;
+  currentRole = null;
   localStorage.removeItem("jwt_token");
   localStorage.removeItem("current_user");
+  localStorage.removeItem("current_role");
+  closeAdminModal();
   updateAuthUI();
   loadCategories();
   initDashboard();
@@ -1258,6 +1284,28 @@ function isTokenExpired(token) {
   } catch {
     return true;
   }
+}
+
+// ===========
+// Admin Modal
+// ===========
+
+function isAdmin() {
+  return Boolean(authToken) && currentRole === "ADMIN";
+}
+
+function openAdminModal() {
+  if (!isAdmin()) return;
+  const modal = document.getElementById("admin-modal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeAdminModal() {
+  const modal = document.getElementById("admin-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
 // =============================
