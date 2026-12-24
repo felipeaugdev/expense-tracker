@@ -103,6 +103,20 @@ const TRANSLATIONS = {
     importFinished: "Import finished — Added: {added}, Failed: {failed}",
     adminButton: "Admin",
     adminTitle: "Admin Panel",
+    adminUsersHeading: "Users",
+    adminThUsername: "Username",
+    adminThRole: "Role",
+    adminThActions: "Actions",
+    adminPrev: "Previous",
+    adminNext: "Next",
+    adminPageInfo: "Page {page} of {total}",
+    adminYou: "(you)",
+    adminPromote: "Make admin",
+    adminDemote: "Make regular user",
+    adminRoleChanged: "Role updated",
+    adminForbidden: "You no longer have admin permissions",
+    adminLoadError: "Could not load users",
+    adminActionError: "The action could not be completed",
   },
   pt: {
     title: "Controle de Despesas",
@@ -196,6 +210,20 @@ const TRANSLATIONS = {
       "Importação concluída — Adicionadas: {added}, Falhas: {failed}",
     adminButton: "Admin",
     adminTitle: "Painel do Administrador",
+    adminUsersHeading: "Usuários",
+    adminThUsername: "Usuário",
+    adminThRole: "Perfil",
+    adminThActions: "Ações",
+    adminPrev: "Anterior",
+    adminNext: "Próxima",
+    adminPageInfo: "Página {page} de {total}",
+    adminYou: "(você)",
+    adminPromote: "Tornar admin",
+    adminDemote: "Tornar usuário comum",
+    adminRoleChanged: "Perfil atualizado",
+    adminForbidden: "Você não tem mais permissões de administrador",
+    adminLoadError: "Não foi possível carregar os usuários",
+    adminActionError: "Não foi possível concluir a ação",
   },
 };
 
@@ -302,6 +330,15 @@ document.addEventListener("DOMContentLoaded", () => {
     ?.addEventListener("click", closeAdminModal);
   document.getElementById("admin-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "admin-modal") closeAdminModal();
+  });
+
+  document.getElementById("admin-prev")?.addEventListener("click", () => {
+    adminPage = Math.max(adminPage - 1, 0);
+    loadAdminUsers();
+  });
+  document.getElementById("admin-next")?.addEventListener("click", () => {
+    adminPage += 1;
+    loadAdminUsers();
   });
 
   document
@@ -1299,6 +1336,8 @@ function openAdminModal() {
   const modal = document.getElementById("admin-modal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
+  adminPage = 0;
+  loadAdminUsers();
 }
 
 function closeAdminModal() {
@@ -1306,6 +1345,125 @@ function closeAdminModal() {
   if (!modal) return;
   modal.classList.add("hidden");
   modal.classList.remove("flex");
+}
+
+const ADMIN_PAGE_SIZE = 10;
+let adminPage = 0;
+
+function handleAdminForbidden() {
+  currentRole = "USER";
+  localStorage.setItem("current_role", currentRole);
+  closeAdminModal();
+  updateAuthUI();
+  showToast(TRANSLATIONS[currentLang].adminForbidden, "error");
+}
+
+async function loadAdminUsers() {
+  const dict = TRANSLATIONS[currentLang];
+  const response = await apiFetch(
+    `/api/admin/users?page=${adminPage}&size=${ADMIN_PAGE_SIZE}`,
+    { headers: getAuthHeaders() },
+  );
+
+  if (response.status === 401) return;
+  if (response.status === 403) return handleAdminForbidden();
+  if (!response.ok) {
+    showToast(dict.adminLoadError, "error");
+    return;
+  }
+
+  const data = await response.json();
+
+  if (data.content.length === 0 && adminPage > 0) {
+    adminPage -= 1;
+    return loadAdminUsers();
+  }
+  
+  renderAdminUsers(data);
+}
+
+function renderAdminUsers(data) {
+  const dict = TRANSLATIONS[currentLang];
+  const body = document.getElementById("admin-users-body");
+
+  body.replaceChildren();
+  data.content.forEach((user) => body.appendChild(buildAdminUserRow(user)));
+
+  adminPage = data.page;
+  document.getElementById("admin-page-info").textContent = dict.adminPageInfo
+    .replace("{page}", data.page + 1)
+    .replace("{total}", Math.max(data.totalPages, 1));
+  document.getElementById("admin-prev").disabled = data.page === 0;
+  document.getElementById("admin-next").disabled = data.last;
+}
+
+function makeActionButton(label, classes, onClick, disabled = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.className = classes;
+  button.disabled = disabled;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function buildAdminUserRow(user) {
+  const dict = TRANSLATIONS[currentLang];
+  const isSelf = user.username === currentUser;
+  const isTargetAdmin = user.role === "ADMIN";
+
+  const row = document.createElement("tr");
+
+  const nameCell = document.createElement("td");
+  nameCell.className = "px-3 py-2 text-slate-900 dark:text-slate-100 break-all";
+  nameCell.textContent = isSelf
+    ? `${user.username} ${dict.adminYou}`
+    : user.username;
+
+  const roleCell = document.createElement("td");
+  roleCell.className = "px-3 py-2";
+  const badge = document.createElement("span");
+  badge.textContent = user.role;
+  badge.className = isTargetAdmin
+    ? "inline-block px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
+    : "inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300";
+  roleCell.appendChild(badge);
+
+  const actionsCell = document.createElement("td");
+  actionsCell.className = "px-3 py-2 text-right whitespace-nowrap";
+  actionsCell.appendChild(
+    makeActionButton(
+      isTargetAdmin ? dict.adminDemote : dict.adminPromote,
+      "text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
+      () => changeUserRole(user, isTargetAdmin ? "USER" : "ADMIN"),
+      isSelf,
+    ),
+  );
+
+  row.append(nameCell, roleCell, actionsCell);
+  return row;
+}
+
+async function changeUserRole(user, newRole) {
+  const response = await apiFetch(`/api/admin/users/${user.id}/role`, {
+    method: "PUT",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ role: newRole }),
+  });
+  
+  if (adminActionSucceeded(response)) {
+    showToast(TRANSLATIONS[currentLang].adminRoleChanged);
+    loadAdminUsers();
+  }
+}
+
+function adminActionSucceeded(response) {
+  if (response.ok) return true;
+  if (response.status === 401) return false;
+
+  showToast(TRANSLATIONS[currentLang].adminActionError, "error");
+  loadAdminUsers();
+  return false;
 }
 
 // =============================
