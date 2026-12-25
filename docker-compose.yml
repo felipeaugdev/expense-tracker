@@ -39,7 +39,9 @@ services:
       DB_URL: jdbc:mariadb://db:3306/${DB_NAME:-expense_tracker}
       DB_USER: ${DB_USER:-expense_user}
       DB_PASS: ${DB_PASS:-change_me}
-      JWT_SECRET: ${JWT_SECRET:-ThisIsADevOnlySecretKey!}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-0123456789abcdef}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
