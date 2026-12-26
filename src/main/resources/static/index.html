@@ -655,9 +655,24 @@
               class="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300"
             >
               <tr>
-                <th data-i18n="adminThUsername" class="text-left px-3 py-2 font-medium">Username</th>
-                <th data-i18n="adminThRole" class="text-left px-3 py-2 font-medium w-24">Role</th>
-                <th data-i18n="adminThActions" class="text-right px-3 py-2 font-medium w-64">Actions</th>
+                <th
+                  data-i18n="adminThUsername"
+                  class="text-left px-3 py-2 font-medium"
+                >
+                  Username
+                </th>
+                <th
+                  data-i18n="adminThRole"
+                  class="text-left px-3 py-2 font-medium w-24"
+                >
+                  Role
+                </th>
+                <th
+                  data-i18n="adminThActions"
+                  class="text-right px-3 py-2 font-medium w-64"
+                >
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody
@@ -688,6 +703,27 @@
             Next
           </button>
         </div>
+
+        <h3
+          data-i18n="adminMaintenanceHeading"
+          class="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-6 mb-2"
+        >
+          Maintenance
+        </h3>
+        <button
+          id="admin-generate-recurring"
+          type="button"
+          data-i18n="adminGenerateRecurring"
+          class="text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Generate due recurring expenses
+        </button>
+        <p
+          data-i18n="adminGenerateHint"
+          class="text-xs text-slate-500 dark:text-slate-400 mt-1"
+        >
+          This runs automatically every night. Use this button to run it now.
+        </p>
       </div>
     </div>
 
