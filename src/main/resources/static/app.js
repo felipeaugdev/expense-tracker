@@ -111,8 +111,8 @@ const TRANSLATIONS = {
     adminNext: "Next",
     adminPageInfo: "Page {page} of {total}",
     adminYou: "(you)",
-    adminPromote: "Make admin",
-    adminDemote: "Make regular user",
+    adminPromote: "Promote",
+    adminDemote: "Demote",
     adminRoleChanged: "Role updated",
     adminForbidden: "You no longer have admin permissions",
     adminLoadError: "Could not load users",
@@ -229,8 +229,8 @@ const TRANSLATIONS = {
     adminNext: "Próxima",
     adminPageInfo: "Página {page} de {total}",
     adminYou: "(você)",
-    adminPromote: "Tornar admin",
-    adminDemote: "Tornar usuário comum",
+    adminPromote: "Promover",
+    adminDemote: "Rebaixar",
     adminRoleChanged: "Perfil atualizado",
     adminForbidden: "Você não tem mais permissões de administrador",
     adminLoadError: "Não foi possível carregar os usuários",
@@ -1450,10 +1450,11 @@ function buildAdminUserRow(user) {
   const row = document.createElement("tr");
 
   const nameCell = document.createElement("td");
-  nameCell.className = "px-3 py-2 text-slate-900 dark:text-slate-100 break-all";
+  nameCell.className = "px-3 py-2 text-slate-900 dark:text-slate-100 truncate";
   nameCell.textContent = isSelf
     ? `${user.username} ${dict.adminYou}`
     : user.username;
+  nameCell.title = user.username;
 
   const roleCell = document.createElement("td");
   roleCell.className = "px-3 py-2";
@@ -1472,7 +1473,7 @@ function buildAdminUserRow(user) {
   actions.appendChild(
     makeActionButton(
       isTargetAdmin ? dict.adminDemote : dict.adminPromote,
-      `${buttonBase} border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`,
+      `${buttonBase} border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`,
       () => changeUserRole(user, isTargetAdmin ? "USER" : "ADMIN"),
       isSelf,
     ),
