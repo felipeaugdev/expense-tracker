@@ -18,6 +18,9 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 ### Authentication Modal
 ![Auth Modal](screenshots/auth-modal.png)
 
+### Admin Panel
+![Admin Panel](screenshots/admin-panel.png)
+
 ## Features
 
 - **Web Dashboard:** Interactive single-page dashboard displaying real-time monthly metrics, spending category charts, and a transaction table.
@@ -34,6 +37,7 @@ A full-stack personal expense tracking application with real-time analytics. Bui
 - **Dockerized Environment:** Multi-stage Docker build packaging both Spring Boot backend and MariaDB database via Docker Compose.
 - **Secure API:** Spring Security + JJWT protect authenticated endpoints while keeping public access for guests.
 - **API Documentation:** Interactive Swagger UI generated via SpringDoc OpenAPI.
+- **Admin Panel:** An optional admin account (created from environment variables) can list users, promote or demote them, delete a user together with all their data, and trigger recurring-expense generation. Admins manage accounts, not data: they cannot see anyone's expenses.
 
 ## Tech Stack
 
@@ -100,6 +104,8 @@ The layers depend in one direction: controllers call services, services call rep
 - **Versioned schema:** Flyway migrations are the single source of truth for the database structure, and Hibernate only validates it.
 - **Consistent errors:** one exception handler turns domain exceptions into a uniform JSON body. Requests for another user's data return 404 instead of 403, so identifiers can't be probed.
 - **DTOs:** API responses are DTOs, so internal fields (such as a password hash) can't leak.
+- **Least-privilege roles:** admins manage accounts but never see expenses. Permission rules live in one place (`SecurityConfig` requires `ADMIN` for `/api/admin/**` and `/api/recurring/**`), with `@PreAuthorize` as a second lock. The role is read from the database on every request, so a demotion takes effect immediately.
+- **Fail-fast configuration:** the app refuses to start without a JWT secret of at least 32 characters, instead of falling back to a public default.
 
 ## API Endpoints
 
@@ -120,7 +126,7 @@ Full interactive documentation is available in Swagger UI (`/swagger-ui.html`). 
 | `GET`    | `/api/budgets`            | Login required | List your budgets with spent, remaining and percentage for the current month (guests get an empty list) |
 | `POST`   | `/api/budgets`            | Login required | Create or update the budget for a category |
 | `DELETE` | `/api/budgets/{id}`       | Login required | Delete one of your budgets |
-| `POST`   | `/api/recurring/generate` | Admin          | Manually trigger generation of due recurring expenses (for testing/development) |
+| `POST`   | `/api/recurring/generate` | Admin          | Manually trigger generation of due recurring expenses (it also runs automatically every night) |
 | `GET`    | `/api/admin/users`        | Admin          | Paginated list of users (only id, username and role). Optional `page` and `size` (max 100) |
 | `PUT`    | `/api/admin/users/{id}/role` | Admin       | Promote or demote a user. Body: `{"role": "USER"}` or `{"role": "ADMIN"}`. Admins cannot change their own role |
 | `DELETE` | `/api/admin/users/{id}`   | Admin          | Delete a user and all their data. Admins cannot delete themselves, and other admins must be demoted first |
@@ -151,6 +157,7 @@ Validation errors (400) also include a `fieldErrors` object mapping each invalid
 | :--- | :--- |
 | `400` | Invalid input (validation failure, unknown category, empty upload) |
 | `401` | Login required, or the token is missing, invalid or expired |
+| `403` | Logged in but not allowed (for example a regular user calling an admin endpoint, or an admin changing their own role) |
 | `404` | Not found, or it belongs to another user |
 | `409` | Conflict with existing data (for example a duplicate category name) |
 
@@ -158,7 +165,7 @@ Validation errors (400) also include a `fieldErrors` object mapping each invalid
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or [Docker Engine + Docker Compose](https://docs.docker.com/engine/install/) (Linux).
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS, includes Docker Compose) or [Docker Engine + Docker Compose](https://docs.docker.com/engine/install/) (Linux). Make sure Docker is running before using the commands or scripts below.
 
 ### Running the Application
 
@@ -192,7 +199,7 @@ Instead of typing Docker commands, you can use the provided scripts:
 - **Windows:** double-click `start.bat`
 - **Linux:** run `./start.sh` in a terminal (or right-click → “Run in Terminal”)
 
-The script starts the stack, waits until the app is ready, opens the browser, and stops everything automatically when you press any key (Windows) or Enter (Linux) in the terminal.
+The script starts the stack, waits until the app is ready, opens the browser, and stops everything automatically when you press any key (Windows) or Enter (Linux) in the terminal. The scripts are wrappers around Docker Compose, so the same prerequisite applies.
 
 ### Configuration
 
@@ -204,6 +211,7 @@ Settings are environment variables. With Docker Compose, put them in a `.env` fi
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | No | Creates an admin account on startup if the username is free (password: 12+ characters) |
 | `DB_URL`, `DB_USER`, `DB_PASS` | When not using Compose | Database connection |
 | `DB_PORT`, `APP_PORT` | No | Host ports for the database (default 3306) and the app (default 8080) |
+| `DB_DRIVER` | No | The program uses `org.mariadb.jdbc.Driver` by default locally and `org.postgresql.Driver` on the Render live demo |
 
 The app refuses to start if `JWT_SECRET` is missing or shorter than 32 characters. When running outside Docker Compose, set `JWT_SECRET` in your environment.
 
