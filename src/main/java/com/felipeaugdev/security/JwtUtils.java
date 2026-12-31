@@ -1,7 +1,6 @@
 package com.felipeaugdev.security;
 
 import java.util.Date;
-import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
@@ -29,16 +28,11 @@ public class JwtUtils {
     public String generateToken(Authentication authentication) {
         String username = authentication.getName();
 
-        String roles = authentication.getAuthorities().stream()
-                .map(auth -> auth.getAuthority())
-                .collect(Collectors.joining(","));
-
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(username)
-                .claim("roles", roles)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(getSigningKey())
