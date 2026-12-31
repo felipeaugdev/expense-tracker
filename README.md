@@ -194,12 +194,6 @@ Instead of typing Docker commands, you can use the provided scripts:
 
 The script starts the stack, waits until the app is ready, opens the browser, and stops everything automatically when you press any key (Windows) or Enter (Linux) in the terminal.
 
-### Admin account (optional)
-
-Registration only creates regular users. To get an admin, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (12+ characters) in your `.env` file (see `.env.example`). The account is created on startup if the username is free. Existing accounts are never modified. Admins can list users, change roles, delete users with their data, and trigger recurring-expense generation, but they cannot see anyone's expenses.
-
-The live demo has no public admin credentials.
-
 ### Configuration
 
 Settings are environment variables. With Docker Compose, put them in a `.env` file (copy `.env.example`).
@@ -212,6 +206,18 @@ Settings are environment variables. With Docker Compose, put them in a `.env` fi
 | `DB_PORT`, `APP_PORT` | No | Host ports for the database (default 3306) and the app (default 8080) |
 
 The app refuses to start if `JWT_SECRET` is missing or shorter than 32 characters. When running outside Docker Compose, set `JWT_SECRET` in your environment.
+
+### Admin account (optional)
+
+Registration only creates regular users. To get an admin, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (12+ characters) in your `.env` file (see `.env.example`). The account is created on startup if the username is free. Existing accounts are never modified. Admins can list users, change roles, delete users with their data, and trigger recurring-expense generation, but they cannot see anyone's expenses.
+
+The live demo has no public admin credentials.
+
+## Troubleshooting
+
+- **"ports are not available" when starting the stack:** another program already uses the database port. Copy `.env.example` to `.env` and set a different one, for example `DB_PORT=3307`. The application itself is not affected, because it reaches the database inside Docker's network.
+- **The page does not load, or the app container keeps restarting:** read the application log with `docker compose logs app` and look for the last `Caused by:` line.
+- **The app fails to start after pulling updates:** the persistent database volume may come from an older version. For a throwaway local database, reset it with `docker compose down -v`. Backup your expenses to a CSV file with the Export button if you want to preserve them.
 
 ## Database & Migrations
 
