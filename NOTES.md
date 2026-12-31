@@ -13,6 +13,23 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [December 12–31 2026] - Admin Role and Panel
+* **What changed:** Added an `ADMIN` role and an admin panel. Admins can list users (id, username, role only), promote or demote them, delete a user with all their data, and trigger recurring-expense generation. A bootstrap admin is created from `ADMIN_USERNAME`/`ADMIN_PASSWORD` on startup.
+* **Design decisions:**
+  * **Least privilege:** an admin manages accounts but can't see anyone's expenses or other personal data.
+  * **Rules in one place:** `/api/admin/**` and `/api/recurring/**` require `ADMIN` in `SecurityConfig`, with `@PreAuthorize` as a second lock. 401 and 403 responses go through the existing exception handler, so they share the standard JSON shape.
+  * **Roles come from the database on every request,** so a demotion applies immediately, without logging in again. I removed an unused `roles` claim from the JWT so nothing could mistakenly trust it.
+  * **Guard rails:** admins can't change or delete their own account, and other admins must be demoted before being deleted. Deleting a user removes their expenses, recurring expenses, budgets and custom categories in one transaction, children first because of the foreign keys.
+  * **The bootstrap admin only creates, never modifies,** so someone can't register a name in advance and be promoted. It requires a 12+ character password, and never logs it.
+* **Front-end:** An Admin button visible only to admins opens a panel with a paginated user list, promote/demote, delete (you must type the username to confirm), and a button to generate recurring expenses. Usernames are rendered with `textContent`, never `innerHTML`.
+* **Security hardening along the way:**
+  * `JwtUtils` now validates the secret at startup (32+ bytes) and the public fallback was removed. Found because a fresh clone failed to log in: the dev default was only 24 bytes, hidden on my machine by my override file.
+  * Swagger UI got an Authorize button.
+* **Lessons learned:**
+  * Security is twice as important when dealing with roles, which is why I added `@PreAuthorize` as a second lock to critical operations.
+  * A bad secret should stop the app at startup, not on someone's first login.
+  * "Works on my machine" hid a bug: I should test the README's quick start on a clean setup.
+
 ### [December 11 2026] - Bugfix: Invalid Tokens No Longer Fall Back to Guest
 * **The issue:** A stale token (expired, signed with another secret, or for a user that no longer exists) was silently treated as "no token", so the UI showed me as logged in while the API served guest data, and writes could land in the guest bucket. An earlier `catch (Exception)` and a 90-day lifetime only hid the problem. It was just a band-aid on a real issue.
 * **The fix:** The JWT filter now rejects a present-but-bad token with 401 in the standard error shape and catches only token-related exceptions. The front-end wraps `fetch` in `apiFetch`, which logs out, shows a "session expired" message and reloads as a guest on any 401 when a token was sent. The token lifetime went from 90 to 7 days.

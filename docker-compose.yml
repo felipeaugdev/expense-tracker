@@ -39,6 +39,8 @@ services:
       DB_URL: jdbc:mariadb://db:3306/${DB_NAME:-expense_tracker}
       DB_USER: ${DB_USER:-expense_user}
       DB_PASS: ${DB_PASS:-change_me}
+      # This JWT_SECRET is a dev-only default so "docker compose up" works out of the box.
+      # Set your own random JWT_SECRET in .env for anything that is public.
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-0123456789abcdef}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -21,7 +22,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.felipeaugdev.dto.AuthRequest;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.jwt.secret=test-only-jwt-secret-for-integration-tests-0123456789")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig.class)
 public abstract class AbstractIntegrationTest {
@@ -32,8 +33,15 @@ public abstract class AbstractIntegrationTest {
     @Autowired
     protected ObjectMapper objectMapper;
 
-    /** Registers a brand-new user through the real API and returns their JWT. */
-    protected String registerAndLogin(String usernamePrefix) throws Exception {
+    @Autowired
+    protected JdbcTemplate jdbcTemplate;
+
+    /** A user created for a test: who they are and how to act as them. */
+    protected record TestUser(String username, long id, String token) {
+    }
+
+    /** Registers a new user through the real API (promoting them in the database if needed) and logs them in. */
+    protected TestUser createUser(String usernamePrefix, String role) throws Exception {
         String username = usernamePrefix + "_" + UUID.randomUUID().toString().substring(0, 8);
         String body = objectMapper.writeValueAsString(new AuthRequest(username, "password123"));
 
@@ -42,13 +50,29 @@ public abstract class AbstractIntegrationTest {
                 .content(body))
                 .andExpect(status().isCreated());
 
+        if (!"USER".equals(role)) {
+            jdbcTemplate.update("UPDATE users SET role = ? WHERE username = ?", role, username);
+        }
+
         String response = mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
+        String token = objectMapper.readTree(response).get("token").asString();
 
-        return objectMapper.readTree(response).get("token").asString();
+        Long id = jdbcTemplate.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
+        return new TestUser(username, id, token);
+    }
+
+    /** Registers a new regular user through the real API and returns their JWT. */
+    protected String registerAndLogin(String usernamePrefix) throws Exception {
+        return createUser(usernamePrefix, "USER").token();
+    }
+
+    /** Registers a new user, promotes them to ADMIN in the database, and returns their JWT. */
+    protected String registerAdminAndLogin(String usernamePrefix) throws Exception {
+        return createUser(usernamePrefix, "ADMIN").token();
     }
 
     /** Creates a custom category. Pass a null token to act as a guest. */

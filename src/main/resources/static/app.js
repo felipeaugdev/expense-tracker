@@ -101,6 +101,33 @@ const TRANSLATIONS = {
     importTooltip:
       "Expected format: Date,Description,Category,Amount\nExample:\n2025-10-15,Groceries,FOOD,45.90\n2025-10-16,Uber,TRANSPORTATION,12.50\n\n- Date must be YYYY-MM-DD\n- Amount must be a positive number\n- Unknown categories become OTHER",
     importFinished: "Import finished — Added: {added}, Failed: {failed}",
+    adminButton: "Admin",
+    adminTitle: "Admin Panel",
+    adminUsersHeading: "Users",
+    adminThUsername: "Username",
+    adminThRole: "Role",
+    adminThActions: "Actions",
+    adminPrev: "Previous",
+    adminNext: "Next",
+    adminPageInfo: "Page {page} of {total}",
+    adminYou: "(you)",
+    adminPromote: "Promote",
+    adminDemote: "Demote",
+    adminRoleChanged: "Role updated",
+    adminForbidden: "You no longer have admin permissions",
+    adminLoadError: "Could not load users",
+    adminActionError: "The action could not be completed",
+    adminDelete: "Delete",
+    adminDemoteFirst: "Demote this admin before deleting",
+    adminDeletePrompt:
+      'This permanently deletes the user "{name}" and ALL their data (expenses, recurring expenses, budgets and categories).\n\nType the username to confirm:',
+    adminDeleteMismatch: "Deletion cancelled: the name did not match",
+    adminUserDeleted: "User deleted",
+    adminMaintenanceHeading: "Maintenance",
+    adminGenerateRecurring: "Generate due recurring expenses",
+    adminGenerateHint:
+      "This runs automatically every night. Use the button to run it now.",
+    adminRecurringGenerated: "{count} recurring expense(s) generated",
   },
   pt: {
     title: "Controle de Despesas",
@@ -192,6 +219,33 @@ const TRANSLATIONS = {
       "Formato esperado: Data,Descrição,Categoria,Valor\nExemplo:\n2025-10-15,Supermercado,FOOD,45.90\n2025-10-16,Uber,TRANSPORTATION,12.50\n\n- A data deve estar no formato AAAA-MM-DD\n- O valor deve ser um número positivo\n- Categorias desconhecidas viram OTHER",
     importFinished:
       "Importação concluída — Adicionadas: {added}, Falhas: {failed}",
+    adminButton: "Admin",
+    adminTitle: "Painel do Administrador",
+    adminUsersHeading: "Usuários",
+    adminThUsername: "Usuário",
+    adminThRole: "Perfil",
+    adminThActions: "Ações",
+    adminPrev: "Anterior",
+    adminNext: "Próxima",
+    adminPageInfo: "Página {page} de {total}",
+    adminYou: "(você)",
+    adminPromote: "Promover",
+    adminDemote: "Rebaixar",
+    adminRoleChanged: "Perfil atualizado",
+    adminForbidden: "Você não tem mais permissões de administrador",
+    adminLoadError: "Não foi possível carregar os usuários",
+    adminActionError: "Não foi possível concluir a ação",
+    adminDelete: "Excluir",
+    adminDemoteFirst: "Rebaixe este admin antes de excluir",
+    adminDeletePrompt:
+      'Isso exclui permanentemente o usuário "{name}" e TODOS os seus dados (despesas, despesas recorrentes, orçamentos e categorias).\n\nDigite o nome de usuário para confirmar:',
+    adminDeleteMismatch: "Exclusão cancelada: o nome não confere",
+    adminUserDeleted: "Usuário excluído",
+    adminMaintenanceHeading: "Manutenção",
+    adminGenerateRecurring: "Gerar despesas recorrentes pendentes",
+    adminGenerateHint:
+      "Isso é executado automaticamente toda noite. Use o botão para executar agora.",
+    adminRecurringGenerated: "{count} despesa(s) recorrente(s) gerada(s)",
   },
 };
 
@@ -210,12 +264,15 @@ if (!currentTheme) {
 
 let authToken = localStorage.getItem("jwt_token") || null;
 let currentUser = localStorage.getItem("current_user") || null;
+let currentRole = localStorage.getItem("current_role") || null;
 
 if (authToken && isTokenExpired(authToken)) {
   authToken = null;
   currentUser = null;
+  currentRole = null;
   localStorage.removeItem("jwt_token");
   localStorage.removeItem("current_user");
+  localStorage.removeItem("current_role");
 }
 
 let loadedExpenses = [];
@@ -286,6 +343,29 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("auth-form")
     ?.addEventListener("submit", handleAuthSubmit);
+
+  document
+    .getElementById("admin-button")
+    ?.addEventListener("click", openAdminModal);
+  document
+    .getElementById("admin-modal-close")
+    ?.addEventListener("click", closeAdminModal);
+  document.getElementById("admin-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "admin-modal") closeAdminModal();
+  });
+
+  document.getElementById("admin-prev")?.addEventListener("click", () => {
+    adminPage = Math.max(adminPage - 1, 0);
+    loadAdminUsers();
+  });
+  document.getElementById("admin-next")?.addEventListener("click", () => {
+    adminPage += 1;
+    loadAdminUsers();
+  });
+
+  document
+    .getElementById("admin-generate-recurring")
+    ?.addEventListener("click", generateRecurringNow);
 
   document
     .getElementById("show-new-category")
@@ -1110,6 +1190,10 @@ function updateAuthUI() {
     );
     authButton.classList.add("bg-indigo-600", "hover:bg-indigo-700");
   }
+
+  document
+    .getElementById("admin-button")
+    ?.classList.toggle("hidden", !isAdmin());
 }
 
 function openAuthModal() {
@@ -1203,9 +1287,11 @@ async function handleAuthSubmit(e) {
       const data = await response.json();
       authToken = data.token;
       currentUser = data.username;
+      currentRole = data.role;
 
       localStorage.setItem("jwt_token", authToken);
       localStorage.setItem("current_user", currentUser);
+      localStorage.setItem("current_role", currentRole);
 
       closeAuthModal();
       updateAuthUI();
@@ -1243,8 +1329,11 @@ async function handleAuthSubmit(e) {
 function logout() {
   authToken = null;
   currentUser = null;
+  currentRole = null;
   localStorage.removeItem("jwt_token");
   localStorage.removeItem("current_user");
+  localStorage.removeItem("current_role");
+  closeAdminModal();
   updateAuthUI();
   loadCategories();
   initDashboard();
@@ -1258,6 +1347,222 @@ function isTokenExpired(token) {
   } catch {
     return true;
   }
+}
+
+// ===========
+// Admin Modal
+// ===========
+
+function isAdmin() {
+  return Boolean(authToken) && currentRole === "ADMIN";
+}
+
+function openAdminModal() {
+  if (!isAdmin()) return;
+  const modal = document.getElementById("admin-modal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  adminPage = 0;
+  loadAdminUsers();
+}
+
+function closeAdminModal() {
+  const modal = document.getElementById("admin-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+const ADMIN_PAGE_SIZE = 10;
+let adminPage = 0;
+
+function handleAdminForbidden() {
+  currentRole = "USER";
+  localStorage.setItem("current_role", currentRole);
+  closeAdminModal();
+  updateAuthUI();
+  showToast(TRANSLATIONS[currentLang].adminForbidden, "error");
+}
+
+async function loadAdminUsers() {
+  const dict = TRANSLATIONS[currentLang];
+  const response = await apiFetch(
+    `/api/admin/users?page=${adminPage}&size=${ADMIN_PAGE_SIZE}`,
+    { headers: getAuthHeaders() },
+  );
+
+  if (response.status === 401) return;
+  if (response.status === 403) return handleAdminForbidden();
+  if (!response.ok) {
+    showToast(dict.adminLoadError, "error");
+    return;
+  }
+
+  const data = await response.json();
+
+  if (data.content.length === 0 && adminPage > 0) {
+    adminPage -= 1;
+    return loadAdminUsers();
+  }
+
+  renderAdminUsers(data);
+}
+
+function renderAdminUsers(data) {
+  const dict = TRANSLATIONS[currentLang];
+  const body = document.getElementById("admin-users-body");
+
+  body.replaceChildren();
+  data.content.forEach((user) => body.appendChild(buildAdminUserRow(user)));
+
+  adminPage = data.page;
+  document.getElementById("admin-page-info").textContent = dict.adminPageInfo
+    .replace("{page}", data.page + 1)
+    .replace("{total}", Math.max(data.totalPages, 1));
+  document.getElementById("admin-prev").disabled = data.page === 0;
+  document.getElementById("admin-next").disabled = data.last;
+}
+
+function makeActionButton(
+  label,
+  classes,
+  onClick,
+  disabled = false,
+  title = "",
+) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.className = classes;
+  button.disabled = disabled;
+  if (title) button.title = title;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function buildAdminUserRow(user) {
+  const dict = TRANSLATIONS[currentLang];
+  const isSelf = user.username === currentUser;
+  const isTargetAdmin = user.role === "ADMIN";
+  const buttonBase =
+    "text-xs px-2.5 py-1 rounded-lg border transition duration-200 disabled:opacity-40 disabled:cursor-not-allowed";
+
+  const row = document.createElement("tr");
+
+  const nameCell = document.createElement("td");
+  nameCell.className = "px-3 py-2 text-slate-900 dark:text-slate-100 truncate";
+  nameCell.textContent = isSelf
+    ? `${user.username} ${dict.adminYou}`
+    : user.username;
+  nameCell.title = user.username;
+
+  const roleCell = document.createElement("td");
+  roleCell.className = "px-3 py-2";
+  const badge = document.createElement("span");
+  badge.textContent = user.role;
+  badge.className = isTargetAdmin
+    ? "inline-block px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
+    : "inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300";
+  roleCell.appendChild(badge);
+
+  const actionsCell = document.createElement("td");
+  actionsCell.className = "px-3 py-2";
+  const actions = document.createElement("div");
+  actions.className = "flex flex-wrap justify-end gap-2";
+
+  actions.appendChild(
+    makeActionButton(
+      isTargetAdmin ? dict.adminDemote : dict.adminPromote,
+      `${buttonBase} border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`,
+      () => changeUserRole(user, isTargetAdmin ? "USER" : "ADMIN"),
+      isSelf,
+    ),
+  );
+  actions.appendChild(
+    makeActionButton(
+      dict.adminDelete,
+      `${buttonBase} border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30`,
+      () => deleteUser(user),
+      isSelf || isTargetAdmin,
+      isTargetAdmin && !isSelf ? dict.adminDemoteFirst : "",
+    ),
+  );
+
+  actionsCell.appendChild(actions);
+  row.append(nameCell, roleCell, actionsCell);
+  return row;
+}
+
+async function changeUserRole(user, newRole) {
+  const response = await apiFetch(`/api/admin/users/${user.id}/role`, {
+    method: "PUT",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ role: newRole }),
+  });
+
+  if (adminActionSucceeded(response)) {
+    showToast(TRANSLATIONS[currentLang].adminRoleChanged);
+    loadAdminUsers();
+  }
+}
+
+async function deleteUser(user) {
+  const dict = TRANSLATIONS[currentLang];
+
+  const typed = prompt(
+    dict.adminDeletePrompt.replace("{name}", () => user.username),
+  );
+  if (typed === null) return;
+  if (typed !== user.username) {
+    showToast(dict.adminDeleteMismatch, "error");
+    return;
+  }
+
+  const response = await apiFetch(`/api/admin/users/${user.id}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
+
+  if (adminActionSucceeded(response)) {
+    showToast(dict.adminUserDeleted);
+    loadAdminUsers();
+  }
+}
+
+async function generateRecurringNow() {
+  const dict = TRANSLATIONS[currentLang];
+  const button = document.getElementById("admin-generate-recurring");
+  button.disabled = true;
+
+  try {
+    const response = await apiFetch("/api/recurring/generate", {
+      method: "POST",
+      headers: getAuthHeaders(),
+    });
+
+    if (response.status === 401) return;
+    if (response.status === 403) return handleAdminForbidden();
+    if (!response.ok) {
+      showToast(dict.adminActionError, "error");
+      return;
+    }
+
+    const text = await response.text();
+    const count = (text.match(/\d+/) || ["0"])[0];
+    showToast(dict.adminRecurringGenerated.replace("{count}", count));
+    initDashboard();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function adminActionSucceeded(response) {
+  if (response.ok) return true;
+  if (response.status === 401) return false;
+
+  showToast(TRANSLATIONS[currentLang].adminActionError, "error");
+  loadAdminUsers();
+  return false;
 }
 
 // =============================

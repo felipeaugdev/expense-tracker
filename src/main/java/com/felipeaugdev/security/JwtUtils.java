@@ -1,7 +1,7 @@
 package com.felipeaugdev.security;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
@@ -16,46 +16,53 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtils {
 
-    @Value("${app.jwt.secret}")
-    private String jwtSecret;
+    private static final int MIN_SECRET_BYTES = 32;
 
-    @Value("${app.jwt.expiration-ms}")
-    private long jwtExpirationMs;
+    private final SecretKey signingKey;
+    private final long expirationMs;
 
-    private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    public JwtUtils(
+            @Value("${app.jwt.secret:}") String secret,
+            @Value("${app.jwt.expiration-ms}") long expirationMs) {
+        this.signingKey = buildKey(secret);
+        this.expirationMs = expirationMs;
+    }
+
+    private static SecretKey buildKey(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is not set. Set it to a random value of at least "
+                            + MIN_SECRET_BYTES + " characters.");
+        }
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is too short (" + bytes.length + " bytes). At least "
+                            + MIN_SECRET_BYTES + " are required.");
+        }
+        return Keys.hmacShaKeyFor(bytes);
     }
 
     public String generateToken(Authentication authentication) {
-        String username = authentication.getName();
-
-        String roles = authentication.getAuthorities().stream()
-                .map(auth -> auth.getAuthority())
-                .collect(Collectors.joining(","));
-
         Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
-                .subject(username)
-                .claim("roles", roles)
+                .subject(authentication.getName())
                 .issuedAt(now)
-                .expiration(expiryDate)
-                .signWith(getSigningKey())
+                .expiration(new Date(now.getTime() + expirationMs))
+                .signWith(signingKey)
                 .compact();
     }
 
     public String getUsernameFromToken(String token) {
-        Claims claims = parseClaims(token);
-        return claims.getSubject();
+        return parseClaims(token).getSubject();
     }
 
     private Claims parseClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
-
 }

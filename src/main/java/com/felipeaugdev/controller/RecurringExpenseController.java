@@ -1,6 +1,7 @@
 package com.felipeaugdev.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ public class RecurringExpenseController {
      * Useful for testing.
      */
     @PostMapping("/generate")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> generateNow() {
         int created = recurringExpenseService.generateDueExpenses();
         return ResponseEntity.ok("Generated " + created + " expense(s)");

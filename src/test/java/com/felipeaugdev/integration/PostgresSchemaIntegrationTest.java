@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest(properties = {
+        "app.jwt.secret=test-only-jwt-secret-for-integration-tests-0123456789",
         "spring.datasource.driver-class-name=org.postgresql.Driver"
 })
 @Import(PostgresTestcontainersConfig.class)
