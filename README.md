@@ -200,6 +200,19 @@ Registration only creates regular users. To get an admin, set `ADMIN_USERNAME` a
 
 The live demo has no public admin credentials.
 
+### Configuration
+
+Settings are environment variables. With Docker Compose, put them in a `.env` file (copy `.env.example`).
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `JWT_SECRET` | Yes (Compose provides a dev-only default) | Random string of at least 32 characters that signs login tokens, for example `openssl rand -hex 32`. Anyone who knows it can forge logins, so use a unique value for every public deployment and never commit it |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | No | Creates an admin account on startup if the username is free (password: 12+ characters) |
+| `DB_URL`, `DB_USER`, `DB_PASS` | When not using Compose | Database connection |
+| `DB_PORT`, `APP_PORT` | No | Host ports for the database (default 3306) and the app (default 8080) |
+
+The app refuses to start if `JWT_SECRET` is missing or shorter than 32 characters. When running outside Docker Compose, set `JWT_SECRET` in your environment.
+
 ## Database & Migrations
 
 The database schema is versioned with [Flyway](https://flywaydb.org/). Migration scripts live in `src/main/resources/db/migration/`, with one folder per supported database (`mariadb/` and `postgresql/`); the right one is chosen automatically. Migrations run on startup, and Hibernate only validates that the entities match the schema (`ddl-auto=validate`).
