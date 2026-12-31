@@ -22,7 +22,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.felipeaugdev.dto.AuthRequest;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.jwt.secret=test-only-jwt-secret-for-integration-tests-0123456789")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig.class)
 public abstract class AbstractIntegrationTest {
