@@ -82,17 +82,18 @@ A `NULL` `user_id` means a system category or guest data.
 ```
 src/main/java/com/felipeaugdev/
 ├── Main.java
+├── config/        OpenAPI (Swagger) configuration
 ├── controller/    REST endpoints: request handling and validation
 ├── service/       Business rules, ownership checks, scheduled jobs and seeding
 ├── repository/    Spring Data repositories and query projections
 ├── model/         JPA entities
 ├── dto/           Request/response objects (the API contract)
 ├── exception/     Domain exceptions and the global error handler
-└── security/      JWT filter, token utilities and security configuration
+└── security/      JWT filter, token utilities, security configuration, 401/403 handlers
 
 src/test/java/com/felipeaugdev/
-├── controller/ service/ exception/   unit and web-slice tests, mirroring the main packages
-└── integration/                      end-to-end and schema tests (Testcontainers)
+├── controller/ service/ exception/ security/   unit and web-slice tests, mirroring the main packages
+└── integration/                                end-to-end and schema tests (Testcontainers)
 ```
 
 The layers depend in one direction: controllers call services, services call repositories, and repositories work on entities. Entities never depend on the layers above them.
@@ -212,7 +213,7 @@ Settings are environment variables. With Docker Compose, put them in a `.env` fi
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | No | Creates an admin account on startup if the username is free (password: 12+ characters) |
 | `DB_URL`, `DB_USER`, `DB_PASS` | When not using Compose | Database connection |
 | `DB_PORT`, `APP_PORT` | No | Host ports for the database (default 3306) and the app (default 8080) |
-| `DB_DRIVER` | No | The program uses `org.mariadb.jdbc.Driver` by default locally and `org.postgresql.Driver` on the Render live demo |
+| `DB_DRIVER` | Only for PostgreSQL | JDBC driver class. Defaults to MariaDB (`org.mariadb.jdbc.Driver`). Set it to `org.postgresql.Driver` when `DB_URL` points to PostgreSQL, as on the live demo |
 
 The app refuses to start if `JWT_SECRET` is missing or shorter than 32 characters. When running outside Docker Compose, set `JWT_SECRET` in your environment.
 
