@@ -249,6 +249,42 @@ const TRANSLATIONS = {
   },
 };
 
+// ------- Safe HTML -------
+// Prevents user input from being parsed as HTML. html`...` escapes every ${value} automatically.
+// Only the literal parts written in this file are trusted.
+class SafeHtml {
+  constructor(markup) {
+    this.markup = markup;
+  }
+
+  toString() {
+    return this.markup;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function html(strings, ...values) {
+  let markup = strings[0];
+  values.forEach((value, i) => {
+    const safe = value instanceof SafeHtml ? value.markup : escapeHtml(value);
+    markup += safe + strings[i + 1];
+  });
+  return new SafeHtml(markup);
+}
+
+// Only for markup written in this file, never for user data
+function rawHtml(markup) {
+  return new SafeHtml(markup);
+}
+
 let currentCurrency = localStorage.getItem("preferred_currency") || "USD";
 let currentLang = localStorage.getItem("preferred_lang") || "en";
 if (!TRANSLATIONS[currentLang]) {
@@ -765,14 +801,16 @@ async function loadTransactions(days = "", append = false) {
           exp.category.slice(1).toLowerCase();
 
       const recurringIcon = exp.recurring
-        ? `<svg class="w-3.5 h-3.5 inline-block ml-1 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        ? rawHtml`<svg class="w-3.5 h-3.5 inline-block ml-1 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>`
         : "";
 
-      tr.innerHTML = `
-        <td class="py-3 font-mono text-xs text-slate-500 dark:text-slate-400">${formatDate(exp.date) || "N/A"}</td>
+      tr.innerHTML = html`
+        <td class="py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+          ${formatDate(exp.date) || "N/A"}
+        </td>
         <td class="py-3 font-medium text-slate-800 dark:text-slate-200 max-w-0">
           <div class="truncate" title="${exp.description}">
             ${exp.description} ${recurringIcon}
@@ -786,7 +824,11 @@ async function loadTransactions(days = "", append = false) {
             ${localizedCategory}
           </span>
         </td>
-        <td class="py-3 text-right font-bold text-slate-900 dark:text-slate-100">${formatCurrency(exp.amount)}</td>
+        <td
+          class="py-3 text-right font-bold text-slate-900 dark:text-slate-100"
+        >
+          ${formatCurrency(exp.amount)}
+        </td>
         <td class="py-3 text-center whitespace-nowrap">
           <div class="flex items-center justify-center">
             <button
