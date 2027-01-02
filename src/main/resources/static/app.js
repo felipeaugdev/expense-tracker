@@ -820,7 +820,7 @@ async function loadTransactions(days = "", append = false) {
             ${exp.description} ${recurringIcon}
           </div>
         </td>
-        <td class="py-3" max-w-0>
+        <td class="py-3 max-w-0">
           <span
             class="inline-block max-w-full truncate px-2 py-1 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
             title="${localizedCategory}"
@@ -842,8 +842,8 @@ async function loadTransactions(days = "", append = false) {
               ${dict.editBtn}
             </button>
             <button
-              onclick="deleteExpense(${exp.id})"
-              class="text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium text-xs px-2 py-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+              data-id="${exp.id}"
+              class="delete-expense-btn text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium text-xs px-2 py-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
             >
               ${dict.deleteBtn}
             </button>
@@ -861,6 +861,10 @@ async function loadTransactions(days = "", append = false) {
         const expense = loadedExpenses.find((e) => e.id === id);
         if (expense) openEditModal(expense);
       };
+    });
+
+    document.querySelectorAll(".delete-expense-btn").forEach((btn) => {
+      btn.onclick = () => deleteExpense(Number(btn.dataset.id));
     });
 
     if (showMoreBtn) {
