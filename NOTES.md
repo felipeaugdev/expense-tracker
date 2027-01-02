@@ -13,6 +13,12 @@ This expense tracker was built primarily with Java. It uses Spring Boot and JPA 
 
 ## Dev Log
 
+### [January 2 2027] - Security: Escaping User-Provided Text (XSS)
+* **The issue:** Expense rows, budgets and toasts built HTML strings with `innerHTML` and pasted in values typed by users (descriptions, custom category names, server messages). A description like `<img src=x onerror=...>` ran JavaScript in the page, which could read the login token from `localStorage`.
+* **The fix:** A tiny `html` tagged template escapes every interpolated value by default, with `rawHtml` as an explicit opt-out for my own markup. The inline `onclick` handler for deleting expenses became an event listener.
+* **Verification:** Reproduced the attack locally with an expense description, an attribute breakout, an imported CSV and a custom category name. After the fix, the same text renders literally.
+* **Lesson learned:** Encode on output, not input, and make the safe path the default.
+
 ### [December 12–31 2026] - Admin Role and Panel
 * **What changed:** Added an `ADMIN` role and an admin panel. Admins can list users (id, username, role only), promote or demote them, delete a user with all their data, and trigger recurring-expense generation. A bootstrap admin is created from `ADMIN_USERNAME`/`ADMIN_PASSWORD` on startup.
 * **Design decisions:**
