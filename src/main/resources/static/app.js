@@ -784,10 +784,14 @@ async function loadTransactions(days = "", append = false) {
     hasMore = !page.last;
 
     if (expenses.length === 0 && !append) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="5" class="pt-8 text-center text-slate-400 dark:text-slate-500">${dict.noTransactions}</td>
-        </tr>`;
+      tbody.innerHTML = html` <tr>
+        <td
+          colspan="5"
+          class="pt-8 text-center text-slate-400 dark:text-slate-500"
+        >
+          ${dict.noTransactions}
+        </td>
+      </tr>`;
       if (showMoreBtn) showMoreBtn.classList.add("hidden");
       return;
     }
@@ -1003,10 +1007,11 @@ async function loadBudgets() {
   if (!list) return;
 
   if (!authToken) {
-    list.innerHTML = `
-      <p class="text-xs text-slate-400 dark:text-slate-500 text-center py-7">
-        ${TRANSLATIONS[currentLang].noBudgets}
-      </p>`;
+    list.innerHTML = html` <p
+      class="text-xs text-slate-400 dark:text-slate-500 text-center py-7"
+    >
+      ${TRANSLATIONS[currentLang].noBudgets}
+    </p>`;
     const warning = document.getElementById("budgets-warning");
     if (warning) {
       warning.classList.add("hidden");
@@ -1036,10 +1041,11 @@ function renderBudgets(budgets) {
   list.innerHTML = "";
 
   if (!budgets || budgets.length === 0) {
-    list.innerHTML = `
-      <p class="text-xs text-slate-400 dark:text-slate-500 text-center py-7">
-        ${TRANSLATIONS[currentLang].noBudgets}
-      </p>`;
+    list.innerHTML = html`<p
+      class="text-xs text-slate-400 dark:text-slate-500 text-center py-7"
+    >
+      ${TRANSLATIONS[currentLang].noBudgets}
+    </p>`;
     if (warning) warning.classList.add("hidden");
     return;
   }
@@ -1076,15 +1082,20 @@ function renderBudgets(budgets) {
 
     const row = document.createElement("div");
     row.className = "flex flex-col gap-0.5";
-    row.innerHTML = `
+    row.innerHTML = html`
       <div class="flex justify-between text-xs">
-        <span class="font-medium text-slate-700 dark:text-slate-300">${categoryName}</span>
+        <span class="font-medium text-slate-700 dark:text-slate-300"
+          >${categoryName}</span
+        >
         <span class="text-slate-500 dark:text-slate-400">
           ${formatCurrency(b.spent)} / ${formatCurrency(b.limit)}
         </span>
       </div>
       <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5">
-        <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+        <div
+          class="${barColor} h-1.5 rounded-full"
+          style="width: ${pct}%"
+        ></div>
       </div>
     `;
     list.appendChild(row);
@@ -1683,7 +1694,11 @@ function renderBudgetsInModal(budgets) {
   container.innerHTML = "";
 
   if (!budgets || budgets.length === 0) {
-    container.innerHTML = `<p class="text-sm text-slate-400 dark:text-slate-500">${dict.noBudgets}</p>`;
+    container.innerHTML = html`<p
+      class="text-sm text-slate-400 dark:text-slate-500"
+    >
+      ${dict.noBudgets}
+    </p>`;
     return;
   }
 
@@ -1694,8 +1709,10 @@ function renderBudgetsInModal(budgets) {
 
     const row = document.createElement("div");
     row.className = "flex items-center gap-2";
-    row.innerHTML = `
-      <span class="flex-1 text-sm font-medium text-slate-700 dark:text-slate-300">
+    row.innerHTML = html`
+      <span
+        class="flex-1 text-sm font-medium text-slate-700 dark:text-slate-300"
+      >
         ${categoryName}
       </span>
       <input
@@ -1901,9 +1918,12 @@ function showToast(message, type = "success") {
 
   toast.className = `${baseClasses} ${typeClasses}`;
 
-  toast.innerHTML = `
+  toast.innerHTML = html`
     <span class="flex-1">${message}</span>
-    <button class="text-white/80 hover:text-white text-lg leading-none" aria-label="Close">
+    <button
+      class="text-white/80 hover:text-white text-lg leading-none"
+      aria-label="Close"
+    >
       &times;
     </button>
   `;
